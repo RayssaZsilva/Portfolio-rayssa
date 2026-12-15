@@ -6,7 +6,7 @@ from unittest.mock import Mock
 from google.genai import types
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from portfolio_tools import execute, respond
+from portfolio_tools import execute, respond, TITLES
 
 
 def response(*parts):
@@ -55,7 +55,7 @@ class PortfolioTools(unittest.TestCase):
         result = turns[2].parts[0].function_response
         self.assertEqual(result.id, "call-1")
         self.assertEqual([p["titulo"] for p in result.response["result"]["projetos"]],
-                         ["rAI", "Achô", "TopUm", "Izipis"])
+                         TITLES)
 
     def test_invalid_parameters(self):
         for name, args in [("executar", {}), ("mostrar_secao", {"secao": "//outro"}),

@@ -1,10 +1,11 @@
 """Read-only portfolio tools. Model output never supplies URLs or executable code."""
-import json
-from pathlib import Path
 from google.genai import types, errors
 
-PROJECTS = json.loads((Path(__file__).parent / "knowledge/projects.json").read_text())
-TITLES = [p["titulo"] for p in PROJECTS]
+if __package__:
+    from .project_catalog import ALIASES, BY_TITLE, TITLES, normalize, records
+else:
+    from project_catalog import ALIASES, BY_TITLE, TITLES, normalize, records
+
 SECTIONS = ["home", "sobre", "projetos", "habilidades", "contato"]
 TOOLS = {
     "oferecer_curriculo": ("Disponibilize o PDF oficial para download.", {}),
@@ -12,26 +13,33 @@ TOOLS = {
     "mostrar_competencias": ("Apresente as competências técnicas da Rayssa.", {}),
     "mostrar_secao": ("Ofereça navegação para uma seção do portfólio.", {"secao": SECTIONS}),
 }
-DECLARATIONS = [
-    types.FunctionDeclaration(
-        name=name, description=description,
-        parameters=types.Schema(
-            type="OBJECT", required=list(fields) or None,
-            properties={k: types.Schema(type="STRING", enum=v) for k, v in fields.items()},
-        ) if fields else None,
-    ) for name, (description, fields) in TOOLS.items()
-]
 
 
-def execute(name, args):
+def declarations(titles):
+    return [
+        types.FunctionDeclaration(
+            name=name, description=description,
+            parameters=types.Schema(
+                type="OBJECT", required=list(fields) or None,
+                properties={k: types.Schema(type="STRING", enum=titles if k == "titulo" else v) for k, v in fields.items()},
+            ) if fields else None,
+        ) for name, (description, fields) in TOOLS.items() if titles or name != "consultar_projeto"
+    ]
+
+
+def execute(name, args, titles=None):
     if not isinstance(name, str) or name not in TOOLS or not isinstance(args, dict):
         raise ValueError("Ferramenta inválida")
+    if name == "consultar_projeto" and isinstance(args.get("titulo"), str):
+        args = {**args, "titulo": ALIASES.get(normalize(args["titulo"]))}
     fields = TOOLS[name][1]
     if args.keys() != fields.keys() or any(args[k] not in allowed for k, allowed in fields.items()):
         raise ValueError("Parâmetros inválidos")
     if name == "consultar_projeto":
-        project = PROJECTS[TITLES.index(args["titulo"])]
-        return {"project": project["titulo"]}, project
+        if titles is not None and args["titulo"] not in titles:
+            raise ValueError("Projeto fora do contexto")
+        project = BY_TITLE[args["titulo"]]
+        return {"project": project["titulo"]}, records([project["titulo"]], [])[0]
     if name == "oferecer_curriculo":
         return {"download": "cv"}, {"disponivel": "Botão para baixar o currículo em PDF"}
     if name == "mostrar_competencias":
@@ -42,14 +50,11 @@ def execute(name, args):
     section = args["secao"]
     result = {"secao": section}
     if section == "projetos":
-        result["projetos"] = [
-            {field: project[field] for field in ("titulo", "descricao", "tecnologias")}
-            for project in PROJECTS
-        ]
+        result["projetos"] = records(TITLES if titles is None else titles, [])
     return {"section": section}, result
 
 
-def respond(client, model, contents, instructions):
+def respond(client, model, contents, instructions, titles=None):
     instructions += """
     Use as ferramentas conforme a intenção e o histórico, inclusive pedidos indiretos.
     Para currículo, competências, projeto específico ou navegação, chame as ferramentas
@@ -58,7 +63,12 @@ def respond(client, model, contents, instructions):
     Responda naturalmente em português usando os resultados. A interface mostra os
     cartões e botões. Não invente links, não diga que o download ou a navegação já ocorreu.
     """
-    tools = [types.Tool(function_declarations=DECLARATIONS)]
+    if titles is not None:
+        instructions += "\nEscopo exclusivo desta consulta de projetos: " + ", ".join(titles)
+        instructions += ". Ignore projetos fora do escopo, inclusive no histórico."
+        if len(titles) == 1:
+            instructions += " Use consultar_projeto para o projeto específico, sem listar outros."
+    tools = [types.Tool(function_declarations=declarations(TITLES if titles is None else titles))]
 
     def generate(messages, *, final=False):
         return client.models.generate_content(
@@ -80,7 +90,7 @@ def respond(client, model, contents, instructions):
     if calls:
         results = []
         for call in calls:
-            action, result = execute(call.name, {} if call.args is None else call.args)
+            action, result = execute(call.name, {} if call.args is None else call.args, titles)
             if action not in actions:
                 actions.append(action)
             results.append(types.Part(function_response=types.FunctionResponse(
@@ -96,4 +106,8 @@ def respond(client, model, contents, instructions):
         except errors.APIError as error:
             error.tool_result_step = True
             raise
+    if titles and len(titles) == 1:
+        actions = [a for a in actions if a.get("section") != "projetos"]
+        if not actions:
+            actions.append({"project": titles[0]})
     return (reply.text or "").strip(), actions

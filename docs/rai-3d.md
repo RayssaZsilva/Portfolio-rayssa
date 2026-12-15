@@ -43,3 +43,11 @@ python tests/projects_carousel.py
 ## Validação com Gemini
 
 Configure GEMINI_API_KEY somente no ambiente do backend. Com o frontend conectado ao FastAPI real, teste pedidos indiretos como “Que trabalho dela ajuda alguém a encontrar hospedagem?”, “Posso levar o histórico profissional dela para uma entrevista?” e “Quais linguagens ela conhece?”. Confira o cartão do Achô, o PDF oficial e a seção de competências. Confirme também que uma pergunta ambígua recebe um pedido de esclarecimento e que a conversa mantém o contexto entre mensagens.
+
+## Catálogo de projetos
+
+As fichas em `backend/knowledge/projects.json` registram a finalidade, tipo, tecnologias, recursos, diferencial, status e fontes. Os caminhos em `fontes` são relativos ao repositório indicado ou identificam o cartão original do portfólio. Apenas as fichas com `vitrine` aparecem no carrossel. Para incluir um novo botão no chat, use uma URL conferida em `linkDemo`, `linkGithub` ou `links`. O modelo não define o destino dos botões.
+
+O módulo `project_catalog.py` resolve referências e restringe as fichas enviadas ao Gemini. A aplicação só adiciona metadados de um repositório quando a URL corresponde à ficha. A consulta por nome de repositório e o pedido de inventário também podem recuperar metadados públicos sem ficha. As mensagens recentes preservam os títulos dos cartões para perguntas de continuação.
+
+No MEDBOX, confira a documentação de testes antes de atualizar o estado da montagem física. Nomes parecidos não comprovam que duas aplicações sejam versões do mesmo projeto. Mantenha os campos desconhecidos vazios até confirmação da autora.

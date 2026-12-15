@@ -187,6 +187,9 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
       .map((item) => ({
         role: item.sender === "user" ? "user" : "assistant",
         content: item.text,
+        ...(item.sender === "bot" && Array.isArray(item.actions) && {
+          projects: item.actions.map(action => action?.project).filter(Boolean).slice(0, 4),
+        }),
       }));
 
     sendingRef.current = true;

@@ -839,3 +839,8 @@
   .chatbot-title { gap: 3px; }
   .chatbot-header h2 { font-size: 14px; }
 }
+
+.rai-result summary { cursor: pointer; color: #e1c8ff; padding-block: 6px; }
+.rai-result dt { font-weight: 600; margin-top: 8px; }
+.rai-result dd { margin: 0; overflow-wrap: anywhere; }
+.rai-result details { margin-block: 6px; }

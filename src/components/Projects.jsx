@@ -1,7 +1,10 @@
-import projetos from "../../backend/knowledge/projects.json";
+import catalogo from "../../backend/knowledge/projects.json";
 import { motion } from "framer-motion";
 import ProjectsCarousel from "./ProjectsCarousel";
 
+const projetos = catalogo
+  .filter(projeto => projeto.vitrine)
+  .map(projeto => ({ ...projeto, descricao: projeto.resumoVitrine }));
 export default function Projects() {
 
   return (
