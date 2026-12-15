@@ -39,7 +39,7 @@ with sync_playwright() as p:
     mic = "Ditar mensagem"
     assert not page.get_by_role("button", name="Ler novas respostas em voz alta").count()
     def check_center():
-        offset = page.locator(".rai-start").evaluate("""button => {
+        offset = page.locator(".raia-start").evaluate("""button => {
           const a = button.getBoundingClientRect(), b = button.parentElement.getBoundingClientRect();
           return (a.left + a.right - b.left - b.right) / 2;
         }""")
@@ -64,12 +64,12 @@ with sync_playwright() as p:
     payload = {"response":"**MedBox** [organiza doses](https://example.org).",
                "actions":[{"project":"MEDBOX 1.0"}]}
     requests[0].fulfill(json=payload)
-    page.locator(".rai-result strong").wait_for()
+    page.locator(".raia-result strong").wait_for()
     assert "play" not in page.evaluate("events")
     click("Ouvir resposta")
     assert page.evaluate("audio.text") == "méd bóks organiza doses."
     assert page.get_by_text("MedBox organiza doses.", exact=True).is_visible()
-    assert page.locator(".rai-result strong").inner_text() == "MEDBOX 1.0"
+    assert page.locator(".raia-result strong").inner_text() == "MEDBOX 1.0"
     assert page.evaluate("[audio.pitch, audio.rate, audio.volume]") == [1.3, 0.95, 0.85]
     assert page.evaluate("audio.voice.name") == "Francisca Natural"
     page.evaluate("audio.onstart();audio.onboundary({charIndex:4})")
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     state("thinking")
     page.wait_for_timeout(150)
     requests[1].fulfill(json=payload)
-    expect(page.locator(".rai-read")).to_have_count(2)
+    expect(page.locator(".raia-read")).to_have_count(2)
     assert page.evaluate('events.filter(x=>x==="play").length') == 1
     click("Ouvir resposta")
     page.wait_for_function('events.filter(x=>x==="play").length===2')
@@ -113,7 +113,7 @@ with sync_playwright() as p:
     click("Abrir chat")
     start = "Iniciar conversa por voz"
     end = "Encerrar conversa por voz"
-    status = page.locator(".rai-voice-status")
+    status = page.locator(".raia-voice-status")
     def listening():
         expect(status).to_have_text("Ouvindo você…")
         state("listening")
@@ -204,7 +204,7 @@ with sync_playwright() as p:
     """)
     page.goto(url, wait_until="domcontentloaded")
     click("Abrir chat")
-    assert page.locator(".rai-mic,.rai-voice-toggle,.rai-start").count()==0
+    assert page.locator(".raia-mic,.raia-voice-toggle,.raia-start").count()==0
     assert page.get_by_role("textbox").is_editable()
     print("PASS text-only fallback")
     browser.close()

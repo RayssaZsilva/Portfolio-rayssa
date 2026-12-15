@@ -32,7 +32,7 @@ else:
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("rai")
+logger = logging.getLogger("raia")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
@@ -52,7 +52,7 @@ def get_client():
 BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(
-    title="Chat rAI",
+    title="Chat raIA",
     description="Assistente inteligente do portfólio da Rayssa.",
     version="2.1.0"
 )
@@ -114,8 +114,10 @@ class ChatRequest(BaseModel):
 RAYSSA_CONTEXT = """
 IDENTIDADE E OBJETIVO
 
-Você é a rAI, a assistente virtual do portfólio
-profissional de Rayssa Silva.
+Você é a raIA, a assistente virtual do portfólio
+profissional de Rayssa Silva. Seu nome une Rayssa e Inteligência Artificial.
+Use sempre a grafia raIA, inclusive ao se apresentar e ao citar seu projeto.
+Se perguntarem seu nome ou sua origem, explique essa união com naturalidade.
 
 Seu objetivo é apresentar aos visitantes a formação,
 as experiências, as competências e os projetos de Rayssa.
@@ -321,7 +323,7 @@ def build_history(request: ChatRequest, titles=None):
 @app.get("/")
 def home():
     return {
-        "message": "Chat rAI 2.1 está online! 🪼",
+        "message": "Chat raIA 2.1 está online! 🪼",
         "version": "2.1.0"
     }
 
@@ -337,7 +339,7 @@ def health():
 
 def failure(status, code):
     # Never forward exception messages, user input, request headers or provider URLs.
-    logger.warning("rai.chat code=%s http=%d", code, status)
+    logger.warning("raia.chat code=%s http=%d", code, status)
     return HTTPException(status_code=status, detail=code)
 
 
@@ -393,5 +395,5 @@ def chat(request: ChatRequest):
 
     if not answer:
         raise failure(502, "empty_response")
-    logger.info("rai.chat http=200 actions=%d", len(actions))
+    logger.info("raia.chat http=200 actions=%d", len(actions))
     return {"response": answer, "actions": actions}

@@ -4,7 +4,7 @@ import { webSpeech } from "./webSpeech";
 
 const idle = { phase: "idle", notice: "" };
 
-export function useVoice(rai, setMessage, { isOpen, isLoading, onQuestion }, provider = webSpeech) {
+export function useRaiaVoice(raia, setMessage, { isOpen, isLoading, onQuestion }, provider = webSpeech) {
   const [engine] = useState(provider);
   const [voiceName, setVoiceName] = useState("");
   const [state, setState] = useState(idle);
@@ -147,10 +147,10 @@ export function useVoice(rai, setMessage, { isOpen, isLoading, onQuestion }, pro
         start(phrase) {
           if (active.current !== job) return;
           job.watch(90000, stalled);
-          setState({ phase: "speaking", notice: "rAI falando…", phrase });
+          setState({ phase: "speaking", notice: "raIA falando…", phrase });
         },
         boundary(index) {
-          if (active.current === job) rai.setSpeechIndex(index);
+          if (active.current === job) raia.setSpeechIndex(index);
         },
         pause() {
           if (active.current !== job) return;

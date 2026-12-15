@@ -33,7 +33,7 @@ def get_github_projects():
         url,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": "Chat-rAI-Portfolio",
+            "User-Agent": "Chat-raIA-Portfolio",
         },
     )
 

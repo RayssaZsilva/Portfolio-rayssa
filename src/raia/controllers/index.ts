@@ -48,7 +48,7 @@ export function valid(c: unknown): c is Command {
       (a.type === "point" && ["left", "right"].includes(a.direction)))
   );
 }
-export function createRai() {
+export function createRaia() {
   let data = {
     animation: "wave" as Animation,
     emotion: "happy" as Emotion,
@@ -64,7 +64,7 @@ export function createRai() {
     light: 1,
     quality: true,
     message:
-      "Olá! Eu sou a rAI, assistente virtual da Rayssa. Como posso ajudar?",
+      "Olá! Eu sou a raIA, assistente virtual da Rayssa. Como posso ajudar?",
     stamp: 0,
     view: 0,
     revision: 0,
@@ -189,4 +189,4 @@ export function createRai() {
     turn: (view: number) => set({ view, revision: data.revision + 1 }),
   };
 }
-export type Rai = ReturnType<typeof createRai>;
+export type Raia = ReturnType<typeof createRaia>;

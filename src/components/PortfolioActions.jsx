@@ -7,7 +7,7 @@ function ProjectResult({ project }) {
     ...(project.links || []),
     ...(project.linkGithub ? [{ rotulo: "Ver no GitHub", url: project.linkGithub }] : []),
   ];
-  return <div className="rai-result">
+  return <div className="raia-result">
     <strong>{project.titulo}</strong>
     <p>{project.descricao}</p>
     <details>
@@ -22,7 +22,7 @@ function ProjectResult({ project }) {
       {project.versoes?.map(v => <p key={v.nome}><b>{v.nome}</b> — {v.detalhes}</p>)}
     </details>
     {links.map(({ rotulo, url }) => (
-      <a key={url} className="rai-action" href={url} target="_blank" rel="noreferrer"
+      <a key={url} className="raia-action" href={url} target="_blank" rel="noreferrer"
         aria-label={rotulo + " — " + project.titulo}>{rotulo}</a>
     ))}
   </div>;
@@ -32,14 +32,14 @@ export default function PortfolioActions({ actions, close }) {
   if (!Array.isArray(actions)) return null;
   return actions.slice(0, 4).map((action, index) => {
     if (action?.download === "cv") {
-      return <a className="rai-action" key={index} href={resume} download>Baixar currículo (PDF)</a>;
+      return <a className="raia-action" key={index} href={resume} download>Baixar currículo (PDF)</a>;
     }
     const project = projects.find(p => p.titulo === action?.project);
     if (project) return <ProjectResult key={index} project={project} />;
     const id = action?.section;
     if (!sections.has(id)) return null;
-    return <div className="rai-result" key={index}>
-      <a className="rai-action" href={`#${id}`} onClick={close}>Ver {sections.get(id)}</a>
+    return <div className="raia-result" key={index}>
+      <a className="raia-action" href={`#${id}`} onClick={close}>Ver {sections.get(id)}</a>
     </div>;
   });
 }

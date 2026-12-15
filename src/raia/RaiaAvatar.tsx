@@ -13,8 +13,8 @@ import { useReducedMotion } from "framer-motion";
 import * as T from "three";
 import { model } from "./avatar/model";
 import { animate } from "./animations";
-import type { Rai } from "./controllers";
-type Props = { api: Rai; onClick?: () => void; onReady?: () => void; active?: boolean; compact?: boolean };
+import type { Raia } from "./controllers";
+type Props = { api: Raia; onClick?: () => void; onReady?: () => void; active?: boolean; compact?: boolean };
 function Scene({
   api,
   onClick,
@@ -199,7 +199,7 @@ function FramePacer({ active, onReady }: Pick<Props, "active" | "onReady">) {
   return null;
 }
 
-export function Avatar(props: Props) {
+export function RaiaAvatar(props: Props) {
   const inside = useRef(false);
   const state = useSyncExternalStore(props.api.subscribe, props.api.get);
   return (

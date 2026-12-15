@@ -333,7 +333,7 @@ canvas {
 }
 
 /* =========================================================
-   HERO DIREITO / rAI / CALENDÁRIO
+   HERO DIREITO / raIA / CALENDÁRIO
 ========================================================= */
 
 .hero-right {
@@ -1142,7 +1142,7 @@ canvas {
     font-size: 18px;
   }
 
-  /* rAI + calendário */
+  /* raIA + calendário */
   .hero-right {
     width: 100%;
     max-width: 380px;
@@ -1390,8 +1390,8 @@ section[id] { scroll-margin-top: 100px; }
   .about-card > h2, .about-card > p { grid-column: 2; }
 }
 
-.rai-scene, .rai-stage { width: 100%; height: 100%; }
-.rai-hello {
+.raia-scene, .raia-stage { width: 100%; height: 100%; }
+.raia-hello {
   position: absolute;
   top: 0;
   left: 50%;
@@ -1408,16 +1408,16 @@ section[id] { scroll-margin-top: 100px; }
   line-height: 1.4;
   text-align: center;
   pointer-events: none;
-  animation: rai-greet 6s ease both;
+  animation: raia-greet 6s ease both;
 }
-@keyframes rai-greet {
+@keyframes raia-greet {
   0%, 100% { opacity: 0; }
   8%, 84% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rai-hello { animation: none; }
+  .raia-hello { animation: none; }
 }
-.rai-offline {
+.raia-offline {
   width: 100%;
   height: 100%;
   border: 0;
@@ -1426,5 +1426,5 @@ section[id] { scroll-margin-top: 100px; }
   font: inherit;
 }
 @media (max-width: 950px) {
-  .rai-hello { font-size: 12px; padding: 6px 8px; transform: translate(-50%, -42%); }
+  .raia-hello { font-size: 12px; padding: 6px 8px; transform: translate(-50%, -42%); }
 }

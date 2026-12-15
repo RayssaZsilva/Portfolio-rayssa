@@ -1,8 +1,8 @@
 import "./index.css";
 import { useState } from "react";
-import { createRai } from "./rai/controllers";
+import { createRaia } from "./raia/controllers";
 import { MotionConfig } from "framer-motion";
-import Chatbot from "./components/Chatbot"
+import RaiaChat from "./components/RaiaChat"
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -15,7 +15,7 @@ import Background from "./components/Background";
 import CustomCursor from "./components/CustomCursor";
 
 function App() {
-  const [rai] = useState(createRai);
+  const [raia] = useState(createRaia);
   const [open, setOpen] = useState(false);
   const [dock, setDock] = useState(null);
   return (
@@ -26,8 +26,8 @@ function App() {
       <Navbar />
 
       <main>
-        <Hero rai={rai} dock={dock} openChat={() => setOpen(true)} />
-        <Chatbot rai={rai} isOpen={open} setIsOpen={setOpen} setDock={setDock} />
+        <Hero raia={raia} dock={dock} openChat={() => setOpen(true)} />
+        <RaiaChat raia={raia} isOpen={open} setIsOpen={setOpen} setDock={setDock} />
         <About />
         <Skills />
         <Projects />

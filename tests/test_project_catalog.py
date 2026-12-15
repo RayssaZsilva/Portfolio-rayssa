@@ -8,9 +8,18 @@ from backend.portfolio_tools import execute, declarations
 
 
 class ProjectQueries(unittest.TestCase):
+    def test_assistant_identity_and_legacy_cards(self):
+        for name in ("raIA", "RAIA", "raia", "rAI"):
+            self.assertEqual(scope(f"Como funciona a {name}?", []), ["raIA"])
+            self.assertEqual(scope(f"{name}, explique o MedBox", []), ["MEDBOX 1.0"])
+            action, _ = execute("consultar_projeto", {"titulo": name}, ["raIA"])
+            self.assertEqual(action, {"project": "raIA"})
+        old = main.HistoryMessage(role="assistant", content="Aqui está.", projects=["rAI"])
+        self.assertEqual(scope("E as tecnologias?", [old]), ["raIA"])
+
     def test_medbox(self):
         for name in ("MEDBOX", "Med Box", "MedBox-3D", "medbox 1.0"):
-            titles = scope(f"rAI, explique o {name}", [])
+            titles = scope(f"raIA, explique o {name}", [])
             self.assertEqual(titles, ["MEDBOX 1.0"])
             action, data = execute("consultar_projeto", {"titulo": name}, titles)
             self.assertEqual(action, {"project": "MEDBOX 1.0"})

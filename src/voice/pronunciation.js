@@ -1,5 +1,6 @@
 // Grafias aproximadas para uma única voz pt-BR. Chaves literais em minúsculas.
 const terms = new Map(Object.entries({
+  "raia": "ráia",
   "medbox": "méd bóks", "med box": "méd bóks", "medbox-3d": "méd bóks três dê",
   "stayfinder": "stêi fáinder", "stay finder": "stêi fáinder",
   "smartseller": "esmárt séler", "smart seller": "esmárt séler",

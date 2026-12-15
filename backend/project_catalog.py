@@ -19,9 +19,14 @@ ALIASES = {normalize(alias): p["titulo"] for p in PROJECTS
            for alias in [p["titulo"], *p["aliases"]]}
 
 
+# Old clients may send project titles from cached cards.
+LEGACY_TITLE = "rAI"
+ALIASES[normalize(LEGACY_TITLE)] = "raIA"
+
+
 def mentions(text):
     # Preserve boundaries: "TopUm" and "TopiUM" are different labels.
-    query = normalize(text)
+    query = re.sub(r"\brai\b", "raia", normalize(text))  # Legacy chat history
     query = re.sub(r"\bacho (que|interessante|legal|melhor)\b", "", query)
     matches = []
     for alias, title in ALIASES.items():
@@ -30,8 +35,8 @@ def mentions(text):
             matches.append((match.start(), title))
     names = list(dict.fromkeys(t for _, t in sorted(matches)))
     # A greeting to the assistant is not a request about the chatbot.
-    if re.match(r"^(?:oi |ola )?rai\b", query) and len(query.split()) > 1 and not query.startswith("rai 3d"):
-        names = [name for name in names if name != "rAI"]
+    if re.match(r"^(?:oi |ola )?raia\b", query) and len(query.split()) > 1 and not query.startswith("raia 3d"):
+        names = [name for name in names if name != "raIA"]
     return names
 
 
@@ -83,7 +88,8 @@ def scope(message, history):
         return None
     for turn in reversed(history[-6:]):
         if turn.role != "user":
-            selected = [name for name in getattr(turn, "projects", []) if name in BY_TITLE]
+            names = ("raIA" if name == LEGACY_TITLE else name for name in getattr(turn, "projects", []))
+            selected = [name for name in names if name in BY_TITLE]
             if selected:
                 return selected
         found = mentions(turn.content)

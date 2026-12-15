@@ -1,8 +1,8 @@
 [
   {
-    "titulo": "rAI",
+    "titulo": "raIA",
     "logo": "https://img.icons8.com/?size=100&id=45060&format=png&color=000000",
-    "descricao": "Assistente virtual que apresenta a trajetória e os projetos da Rayssa no portfólio.",
+    "descricao": "raIA une Rayssa e Inteligência Artificial. É a assistente virtual 3D que apresenta a trajetória e os projetos da Rayssa por texto e voz.",
     "tecnologias": [
       "React",
       "TypeScript",
@@ -13,9 +13,9 @@
     ],
     "vitrine": true,
     "aliases": [
-      "Chat rAI",
-      "Chatbot rAI",
-      "rAI 3D"
+      "Chat raIA",
+      "Chatbot raIA",
+      "raIA 3D"
     ],
     "tipo": [
       "web",
@@ -23,18 +23,19 @@
     ],
     "funcionalidades": [
       "Conversa com histórico",
+      "Ditado, leitura de respostas e conversa contínua por voz",
       "Consulta de projetos e competências",
       "Acesso ao currículo e às seções"
     ],
     "diferencial": "O mesmo avatar 3D reage à conversa, da escuta à apresentação dos resultados.",
     "status": "Integração 3D em avaliação na Preview.",
     "fontes": [
-      "src/rai/Avatar.tsx",
+      "src/raia/RaiaAvatar.tsx",
       "backend/portfolio_tools.py",
-      "docs/rai-3d.md"
+      "docs/raia-3d.md"
     ],
     "linkGithub": "https://github.com/RayssaZsilva/Portfolio-rayssa",
-    "resumoVitrine": "Chatbot integrado ao portfolio para responder perguntas sobre a minha formação e é limitado as informações alimentadas, não inventa respostas"
+    "resumoVitrine": "Assistente 3D que conversa por texto e voz sobre minha formação e meus projetos e ajuda a navegar pelo portfólio."
   },
   {
     "titulo": "Achô",

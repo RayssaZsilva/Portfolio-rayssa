@@ -1,7 +1,7 @@
 import { pose as expressions, articulation } from "./expressions.ts";
 import * as T from "three";
-import type { Rai } from "../controllers";
-export function animate(root: T.Group, api: Rai) {
+import type { Raia } from "../controllers";
+export function animate(root: T.Group, api: Raia) {
   const map: Record<string, T.Object3D> = {};
   root.traverse((o) => (map[o.name] = o));
   let nextBlink = 2.1 + Math.random(),

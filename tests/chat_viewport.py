@@ -14,7 +14,8 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Abrir chat',exact=True).click()
  for width in [320,375,390,430,768,1440,1920]:
   page.set_viewport_size({'width':width,'height':844})
-  page.wait_for_timeout(100)
+  page.wait_for_function("""() => document.querySelector('.chatbot-window')
+    .style.getPropertyValue('--chat-visible-height') === visualViewport.height + 'px'""")
   r=page.locator('.chatbot-window').bounding_box()
   assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=width and r['y']+r['height']<=844
   if width<=600:
@@ -24,7 +25,8 @@ with sync_playwright() as p:
   assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
   assert page.locator('.chatbot-messages').evaluate('(e)=>e.scrollWidth<=e.clientWidth')
   page.set_viewport_size({'width':width,'height':350})
-  page.wait_for_timeout(100)
+  page.wait_for_function("""() => document.querySelector('.chatbot-window')
+    .style.getPropertyValue('--chat-visible-height') === visualViewport.height + 'px'""")
   for sel in ['.chatbot-window','.chatbot-input','.chatbot-send','.chatbot-close']:
    r=page.locator(sel).bounding_box()
    assert r['y']>=0 and r['y']+r['height']<=350,(width,sel,r)
@@ -42,7 +44,7 @@ with sync_playwright() as p:
  assert payloads==[{'message':'Quais projetos?','history':[]}],payloads
  assert page.evaluate("document.querySelector('.chatbot-messages').scrollHeight > document.querySelector('.chatbot-messages').clientHeight")
  page.get_by_role('button',name='Limpar conversa').click()
- assert page.locator('.rai-suggestions button').count()==3
+ assert page.locator('.raia-suggestions button').count()==3
  page.keyboard.press('Escape')
  page.wait_for_function("document.activeElement?.classList.contains('chatbot-button')")
  print('PASS visualViewport 300px + offset 120px; mocked send/history, long response, clear, focus; reduced motion')

@@ -14,31 +14,31 @@ with sync_playwright() as engine:
     page.route("**/api/chat", lambda route: pending.append(route))
     page.goto(os.getenv("BASE_URL", "http://localhost:5174"), wait_until="domcontentloaded")
     page.locator(".avatar3d canvas").scroll_into_view_if_needed()
-    page.wait_for_selector(".rai-hello", state="attached")
-    assert page.locator(".rai-hello").text_content() == "Olá! Eu sou a rAI, como posso ajudar?"
+    page.wait_for_selector(".raia-hello", state="attached")
+    assert page.locator(".raia-hello").text_content() == "Olá! Eu sou a raIA, como posso ajudar?"
     assert page.locator(".calendar-card-time").text_content().count(":") == 1
     assert page.locator(".calendar-card-date").text_content().strip()
     page.evaluate("""() => {
       window.originalCanvas = document.querySelector('.avatar3d canvas');
       window.states = [];
-      const stage = document.querySelector('.rai-stage');
+      const stage = document.querySelector('.raia-stage');
       new MutationObserver(() => states.push(stage.dataset.state)).observe(stage,{attributes:true});
     }""")
-    page.locator(".rai-hello").wait_for(state="detached")
+    page.locator(".raia-hello").wait_for(state="detached")
     print("PASS greeting, date and clock", flush=True)
     page.locator(".avatar3d canvas").click()
-    page.locator(".rai-dock canvas").wait_for()
-    assert page.evaluate("originalCanvas === document.querySelector('.rai-dock canvas')")
+    page.locator(".raia-dock canvas").wait_for()
+    assert page.evaluate("originalCanvas === document.querySelector('.raia-dock canvas')")
     page.get_by_role("textbox").fill("Mostre seu trabalho com hospedagens e seu CV")
     page.get_by_role("textbox").press("Enter")
     page.wait_for_selector('[data-state="thinking"]')
     page.wait_for_timeout(4300)
-    assert page.locator(".rai-stage").get_attribute("data-state") == "thinking"
+    assert page.locator(".raia-stage").get_attribute("data-state") == "thinking"
     pending[0].fulfill(json={"response": "Veja o Achô e meu currículo.",
         "actions": [{"download": "cv"}, {"project": "Achô"}, {"section": "habilidades"},
                     {"section": "https://invalid.example"}]})
-    page.locator(".rai-result strong").wait_for()
-    assert page.locator(".rai-result strong").inner_text() == "Achô"
+    page.locator(".raia-result strong").wait_for()
+    assert page.locator(".raia-result strong").inner_text() == "Achô"
     assert not page.locator('a[href*="invalid.example"]').count()
     with page.expect_download() as download:
         page.locator(".chatbot-message a[download]").click()
@@ -46,7 +46,7 @@ with sync_playwright() as engine:
     page.wait_for_function("states.includes('happy')")
     assert {"listening", "thinking", "speaking", "happy"} <= set(page.evaluate("states"))
     print("PASS single canvas, chat, actions, states, PDF", flush=True)
-    page.locator('.rai-result a[href="#habilidades"]').click()
+    page.locator('.raia-result a[href="#habilidades"]').click()
     page.wait_for_url("**/#habilidades")
     page.locator(".avatar3d canvas").wait_for()
     assert not errors, errors

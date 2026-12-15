@@ -1,8 +1,8 @@
-# rAI no portfólio
+# raIA no portfólio
 
-O módulo procedural fica em `src/rai`. O ZIP de referência identifica a demonstração como v1.3. A integração preserva os arquivos originais de malha, materiais, expressões, animações e controle. Em `Avatar.tsx`, a integração trata o primeiro quadro, a atualização da cena visível e os gestos de toque.
+O módulo procedural fica em `src/raia`. O ZIP de referência identifica a demonstração como v1.3. A integração preserva os arquivos originais de malha, materiais, expressões, animações e controle. Em `RaiaAvatar.tsx`, a integração trata o primeiro quadro, a atualização da cena visível e os gestos de toque.
 
-`App.jsx` cria um controlador por montagem. `Avatar3D.jsx` move a mesma cena entre a apresentação e o cabeçalho do chat. O balão aparece por seis segundos após o primeiro quadro pronto. O navegador suspende a animação fora da área visível. Em celulares com até quatro núcleos lógicos ou até 4 GB de memória informada pelo navegador, o modo econômico original usa resolução 1x e desliga o Bloom.
+`App.jsx` cria um controlador por montagem. `RaiaAvatar3D.jsx` move a mesma cena entre a apresentação e o cabeçalho do chat. O balão aparece por seis segundos após o primeiro quadro pronto. O navegador suspende a animação fora da área visível. Em celulares com até quatro núcleos lógicos ou até 4 GB de memória informada pelo navegador, o modo econômico original usa resolução 1x e desliga o Bloom.
 
 ## Ferramentas
 
@@ -25,7 +25,7 @@ Use Node 24 e as dependências do projeto. Execute na raiz do repositório.
 npm run check
 npm run lint
 npm run build
-node --test tests/rai.mjs
+node --test tests/raia.mjs
 backend/venv/bin/python tests/test_portfolio_tools.py
 ```
 
@@ -33,7 +33,7 @@ Com um servidor local em execução, ajuste BASE_URL para sua porta. Os testes d
 
 ```sh
 export BASE_URL=http://127.0.0.1:5175
-python tests/rai_integration.py
+python tests/raia_integration.py
 python tests/chat_viewport.py
 python tests/responsive.py
 python tests/full_width.py
@@ -51,3 +51,11 @@ As fichas em `backend/knowledge/projects.json` registram a finalidade, tipo, tec
 O módulo `project_catalog.py` resolve referências e restringe as fichas enviadas ao Gemini. A aplicação só adiciona metadados de um repositório quando a URL corresponde à ficha. A consulta por nome de repositório e o pedido de inventário também podem recuperar metadados públicos sem ficha. As mensagens recentes preservam os títulos dos cartões para perguntas de continuação.
 
 No MEDBOX, confira a documentação de testes antes de atualizar o estado da montagem física. Nomes parecidos não comprovam que duas aplicações sejam versões do mesmo projeto. Mantenha os campos desconhecidos vazios até confirmação da autora.
+
+## Identidade e compatibilidade
+
+A apresentação usa **raIA**. Os módulos usam `raia` em caminhos e seletores, e `Raia` em tipos e componentes. O catálogo fornece o título oficial às ferramentas. O adaptador de voz usa uma aproximação fonética apenas durante a leitura.
+
+Na primeira abertura em uma mesma origem, `RaiaChat` prioriza `raia-chat-v2`. Se não houver histórico novo, lê a chave anterior e converte as respostas e referências de projetos. A chave antiga só é removida após gravar o histórico válido ou quando o visitante limpa a conversa. O armazenamento do navegador não migra entre domínios.
+
+Para verificar a migração, execute `BASE_URL=http://localhost:5173 python tests/raia_history.py` com Playwright e Chromium.

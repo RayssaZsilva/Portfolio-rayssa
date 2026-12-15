@@ -1,2 +1,2 @@
 export * from "./controllers";
-export * from "./Avatar";
+export * from "./RaiaAvatar";

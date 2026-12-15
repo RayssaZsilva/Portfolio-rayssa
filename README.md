@@ -8,7 +8,11 @@ Meu Portfólio
 Um portfólio moderno e responsivo desenvolvido para apresentar minha trajetória, habilidades, projetos e formas de contato.
 </h3>
 
-![Preview](./public/preview/preview.png)
+A **raIA** une Rayssa e Inteligência Artificial. Ela usa Gemini para explicar projetos, apresentar competências e ajudar na navegação. Experimente perguntar “raIA, como funciona o MedBox?” e depois “Quais tecnologias ele usa?”.
+
+![Portfólio de Rayssa com a raIA](./public/preview/preview.png)
+
+[Arquitetura e ferramentas](docs/raia-3d.md) · [Voz e privacidade](docs/voz.md) · [Alterações](CHANGELOG.md)
 
 ---
 <h1>
@@ -30,7 +34,7 @@ No portfólio é possível conhecer um pouco sobre minha trajetória, visualizar
 - Sobre mim
 - Exibição dos principais projetos
 - Tecnologias e habilidades
-- Avatar 3D interativo
+- raIA, assistente 3D interativa com conversa por texto e voz
 - Links para GitHub, LinkedIn e outras redes
 - Layout responsivo para desktop e dispositivos móveis
 - Interface moderna com animações
@@ -98,10 +102,23 @@ Entre na pasta:
 cd Portfolio-rayssa
 ```
 
-Instale as dependências:
+Para executar a raIA localmente, use Node 24 e Python 3.12. Em um terminal, crie o ambiente do backend e instale as dependências.
 
 ```bash
-npm install
+python -m venv backend/venv
+backend/venv/bin/python -m pip install -r requirements.txt
+```
+
+Defina `GEMINI_API_KEY` apenas no ambiente do servidor ou em `backend/.env`. Mantenha esse arquivo fora do Git. Em seguida, inicie a API.
+
+```bash
+backend/venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+No Windows, use `backend/venv/Scripts/python.exe` no lugar de `backend/venv/bin/python`. Em outro terminal, na raiz do projeto, instale as dependências do frontend.
+
+```bash
+npm ci
 ```
 
 Execute o projeto:
@@ -132,7 +149,7 @@ Roadmap
 - [x] Seção Sobre Mim
 - [x] Projetos
 - [x] Tecnologias
-- [x] Avatar 3D
+- [x] raIA 3D
 - [x] Responsividade
 - [x] Animações
 - [x] Deploy na Vercel

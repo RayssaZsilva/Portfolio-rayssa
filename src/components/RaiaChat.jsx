@@ -1,12 +1,23 @@
 import { AudioLines, Mic, Volume2, Square, X } from "lucide-react";
-import { useVoice } from "../voice/useVoice";
+import { useRaiaVoice } from "../voice/useRaiaVoice";
 import PortfolioActions from "./PortfolioActions";
 import { resume } from "../portfolio";
 import { useEffect, useRef, useState } from "react";
-import "./Chatbot.css";
+import "./RaiaChat.css";
 import ReactMarkdown from "react-markdown";
 
-const STORAGE_KEY = "rai-chat-v2";
+const STORAGE_KEY = "raia-chat-v2";
+const LEGACY_KEY = "rai-chat-v2";
+
+// Upgrade the old identity in replies and project references, preserving user input and URLs.
+function restoreTurn({ sender, text, actions }) {
+  if (sender === "bot") {
+    text = text.replace(/https?:\/\/\S+|\brAI\b/g, value => value === "rAI" ? "raIA" : value);
+  }
+  return { sender, text, actions: Array.isArray(actions) ? actions.map(action =>
+    action?.project === "rAI" ? { ...action, project: "raIA" } : action
+  ) : undefined };
+}
 const MAX_HISTORY = 20;
 const CHAT_TIMEOUT = 35000;
 const errors = new Map([
@@ -35,7 +46,7 @@ function errorMessage(status, code) {
 }
 const WELCOME = {
   sender: "bot",
-  text: "Olá! Eu sou a rAI, assistente virtual da Rayssa. Posso apresentar seus projetos, tecnologias, experiências e formação. O que gostaria de saber?",
+  text: "Olá! Eu sou a raIA, assistente virtual da Rayssa. Posso apresentar seus projetos, tecnologias, experiências e formação. O que gostaria de saber?",
   includeInHistory: false,
 };
 const SUGGESTIONS = [
@@ -46,7 +57,7 @@ const SUGGESTIONS = [
 
 function loadMessages() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_KEY) ?? "[]");
     if (!Array.isArray(saved)) return [WELCOME];
     const valid = saved
       .filter((item) =>
@@ -57,7 +68,7 @@ function loadMessages() {
         item.text.length <= 4000
       )
       .slice(-MAX_HISTORY)
-      .map(({ sender, text, actions }) => ({ sender, text, actions }));
+      .map(restoreTurn);
     // Discard orphaned turns left in storage by older versions.
     const complete = valid.filter((item, i) => item.sender === "user"
       ? valid[i + 1]?.sender === "bot"
@@ -68,10 +79,10 @@ function loadMessages() {
   }
 }
 
-export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
+export default function RaiaChat({ raia, isOpen, setIsOpen, setDock }) {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const voice = useVoice(rai, setMessage, {
+  const voice = useRaiaVoice(raia, setMessage, {
     isOpen, isLoading, onQuestion: text => sendMessage(text, true),
   });
   const { phase, phrase, recording, reading } = voice;
@@ -133,39 +144,39 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
   useEffect(() => {
     if (!isOpen) return;
     if (phase === "speaking") {
-      rai.play("speak", "agent", undefined, phrase);
+      raia.play("speak", "agent", undefined, phrase);
       // A negative position keeps the original rhythmic articulation until
       // a browser supplies the first word boundary.
-      rai.setSpeechIndex(-1);
+      raia.setSpeechIndex(-1);
       return;
     }
     if (phase === "preparing") {
-      rai.transition("idle");
+      raia.transition("idle");
       return;
     }
     if (recording || isLoading || (!reply && !continuous)) {
-      const hold = () => rai.transition(isLoading ? "thinking" : "listening");
+      const hold = () => raia.transition(isLoading ? "thinking" : "listening");
       hold();
-      return rai.subscribe(() => {
-        if (rai.get().state === "idle") hold();
+      return raia.subscribe(() => {
+        if (raia.get().state === "idle") hold();
       });
     }
     if (!reply || reply.error || reply.voice) {
-      rai.transition("idle");
+      raia.transition("idle");
       return;
     }
-    rai.play("speak", "agent", undefined, reply.text);
+    raia.play("speak", "agent", undefined, reply.text);
     const timer = setTimeout(() => {
       if (reply.actions?.length) {
-        rai.transition(reply.actions.some(a => a?.download === "cv") ? "happy" : "pointing");
-      } else rai.transition("listening");
+        raia.transition(reply.actions.some(a => a?.download === "cv") ? "happy" : "pointing");
+      } else raia.transition("listening");
     }, Math.min(3800, Math.max(1400, reply.text.length * 45)));
     return () => clearTimeout(timer);
-  }, [isOpen, isLoading, rai, reply, phase, phrase, recording, continuous]);
+  }, [isOpen, isLoading, raia, reply, phase, phrase, recording, continuous]);
 
   const closeChat = () => {
     voice.end();
-    rai.transition("farewell");
+    raia.transition("farewell");
     setReply(null);
     setIsOpen(false);
     requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
@@ -178,6 +189,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
         .slice(-MAX_HISTORY)
         .map(({ sender, text, actions }) => ({ sender, text, actions }));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      if (toSave.length) localStorage.removeItem(LEGACY_KEY);
     } catch (error) {
       console.warn("Não foi possível salvar o histórico:", error);
     }
@@ -196,7 +208,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
     voice.end();
     setMessages([WELCOME]);
     setMessage("");
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* Armazenamento indisponível */ }
+    try { localStorage.removeItem(LEGACY_KEY); localStorage.removeItem(STORAGE_KEY); } catch { /* Armazenamento indisponível */ }
   };
 
   async function sendMessage(suggestion, spoken = false) {
@@ -284,7 +296,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
           aria-label="Abrir chat"
         >
           <span className="chatbot-button-text">
-            Chat rAI
+            Chat raIA
           </span>
           <span className="chatbot-button-icon">
             🪼
@@ -293,7 +305,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
       )}
 
       {isOpen && (
-        <div ref={windowRef} className="chatbot-window" role="dialog" aria-labelledby="rai-title"
+        <div ref={windowRef} className="chatbot-window" role="dialog" aria-labelledby="raia-title"
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             if (continuous && !paused) voice.pause();
@@ -302,18 +314,18 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
           }}>
           <div className="chatbot-header">
             <div className="chatbot-title">
-              <div className="rai-dock" ref={setDock} aria-label="rAI interativa" />
+              <div className="raia-dock" ref={setDock} aria-label="raIA interativa" />
 
               <div>
-                <h2 id="rai-title">Assistente rAI </h2>
+                <h2 id="raia-title">Assistente raIA </h2>
                 <p>Assistente virtual • Portfólio</p>
               </div>
             </div>
 
-            <div className="rai-header-actions">
+            <div className="raia-header-actions">
               <button
                 type="button"
-                className="rai-clear"
+                className="raia-clear"
                 onClick={clearChat}
                 disabled={isLoading}
                 title="Limpar conversa"
@@ -332,7 +344,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
             </div>
           </div>
 
-          <div className="chatbot-messages" role="log" aria-label="Conversa com rAI" aria-live="polite">
+          <div className="chatbot-messages" role="log" aria-label="Conversa com raIA" aria-live="polite">
             {messages.map((msg, index) => (
               <div
                 key={index}
@@ -347,7 +359,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                       </ReactMarkdown>
                       <PortfolioActions actions={msg.actions} close={closeChat} />
                       {voice.canRead && !msg.error && msg !== WELCOME && (
-                        <button type="button" className="rai-read" title={voice.voiceName || undefined} disabled={recording || isLoading}
+                        <button type="button" className="raia-read" title={voice.voiceName || undefined} disabled={recording || isLoading}
                           onClick={() => {
                             setReply({ voice: true });
                             voice.read(msg.text, "manual");
@@ -365,8 +377,8 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
             ))}
 
             {showSuggestions && !isLoading && (
-              <div className="rai-suggestions">
-                <a className="rai-action" href={resume} download>Baixar currículo (PDF)</a>
+              <div className="raia-suggestions">
+                <a className="raia-action" href={resume} download>Baixar currículo (PDF)</a>
                 {SUGGESTIONS.map((suggestion) => (
                   <button
                     key={suggestion}
@@ -386,7 +398,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                   <span></span>
                   <span></span>
                   <span></span>
-                  <small>rAI está digitando...</small>
+                  <small>raIA está digitando...</small>
                 </div>
               </div>
             )}
@@ -394,21 +406,21 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="rai-voice-bar">
+          <div className="raia-voice-bar">
             {!continuous && voice.canRead && voice.canListen && !reading && !recording && (
-              <button type="button" className="rai-voice-toggle rai-start" disabled={isLoading}
+              <button type="button" className="raia-voice-toggle raia-start" disabled={isLoading}
                 title="Envia a fala automaticamente e volta a ouvir após cada resposta"
                 onClick={() => { setReply({ voice: true }); voice.resume(); }}>
                 <AudioLines size={16} aria-hidden="true" /> Iniciar conversa por voz
               </button>
             )}
             {continuous && (
-              <button type="button" className="rai-voice-toggle" disabled={paused && isLoading}
+              <button type="button" className="raia-voice-toggle" disabled={paused && isLoading}
                 onClick={() => paused ? voice.resume() : voice.pause()}>
                 {paused ? "Retomar" : "Pausar"}
               </button>
             )}
-            <span role="status" aria-live="polite" className="rai-voice-status">
+            <span role="status" aria-live="polite" className="raia-voice-status">
               {continuous ? (
                 paused ? "Conversa pausada. " + voice.notice :
                 isLoading ? "Pensando…" :
@@ -418,11 +430,11 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                 !voice.canRead ? "Leitura disponível pelo leitor de tela." : "")}
             </span>
             {continuous && (
-              <button type="button" className="rai-stop" aria-label="Encerrar conversa por voz"
+              <button type="button" className="raia-stop" aria-label="Encerrar conversa por voz"
                 onClick={() => voice.end("Microfone desativado.")}>Encerrar</button>
             )}
             {reading && (
-              <button className="rai-stop" type="button" aria-label="Interromper fala"
+              <button className="raia-stop" type="button" aria-label="Interromper fala"
                 onClick={() => voice.stop()}>
                 <Square size={12} fill="currentColor" /> Parar
               </button>
@@ -436,7 +448,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
             }}
           >
             <input
-              aria-label="Mensagem para rAI"
+              aria-label="Mensagem para raIA"
               className="chatbot-input"
               type="text"
               value={dictating && voice.preview ? [message, voice.preview].filter(Boolean).join(" ") : message}
@@ -459,7 +471,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
             />
 
             {!continuous && voice.canListen && (
-              <button type="button" className="rai-mic" aria-pressed={recording}
+              <button type="button" className="raia-mic" aria-pressed={recording}
                 aria-label={recording ? "Cancelar ditado" : "Ditar mensagem"}
                 title={recording ? "Cancelar ditado" : "Ditar em português e revisar antes do envio"}
                 disabled={isLoading}

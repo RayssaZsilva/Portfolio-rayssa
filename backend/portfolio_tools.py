@@ -9,7 +9,7 @@ else:
 SECTIONS = ["home", "sobre", "projetos", "habilidades", "contato"]
 TOOLS = {
     "oferecer_curriculo": ("Disponibilize o PDF oficial para download.", {}),
-    "consultar_projeto": ("Consulte um projeto e apresente seu cartão.", {"titulo": TITLES}),
+    "consultar_projeto": ("Consulte o projeto solicitado, incluindo a própria raIA quando ela for o assunto, e apresente seu cartão.", {"titulo": TITLES}),
     "mostrar_competencias": ("Apresente as competências técnicas da Rayssa.", {}),
     "mostrar_secao": ("Ofereça navegação para uma seção do portfólio.", {"secao": SECTIONS}),
 }

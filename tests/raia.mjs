@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { animations, createRai, valid } from "../src/rai/controllers/index.ts";
-import { model } from "../src/rai/avatar/model.ts";
-import { animate } from "../src/rai/animations/index.ts";
+import { animations, createRaia, valid } from "../src/raia/controllers/index.ts";
+import { model } from "../src/raia/avatar/model.ts";
+import { animate } from "../src/raia/animations/index.ts";
 import { PerspectiveCamera, Vector2, Vector3 } from "three";
 test("Validação e comandos atômicos", () => {
-  const api = createRai(),
+  const api = createRaia(),
     initial = api.get();
   for (const item of [
     null,
@@ -35,8 +35,8 @@ test("Validação e comandos atômicos", () => {
   assert.equal(api.get().direction, "left");
 });
 test("Controles isolados e cancelamento de inscrição", () => {
-  const a = createRai(),
-    b = createRai();
+  const a = createRaia(),
+    b = createRaia();
   let count = 0;
   const done = a.subscribe(() => count++);
   a.setCursorTracking(false);
@@ -51,7 +51,7 @@ test("Controles isolados e cancelamento de inscrição", () => {
   assert.equal(a.get().light, 0.5);
 });
 const root = model(),
-  api = createRai(),
+  api = createRaia(),
   frame = animate(root, api),
   camera = new PerspectiveCamera(26, 1, 0.1, 100);
 camera.position.z = 17;
@@ -132,7 +132,7 @@ test("Malhas contínuas dos dedos têm pesos normalizados e deformação finita"
 });
 test("Piscada fecha e reabre os dois olhos, sem deslocar a pele", () => {
   const avatar = model(),
-    c = createRai(),
+    c = createRaia(),
     tick = animate(avatar, c);
   const eyes = avatar.getObjectsByProperty("name", "facialSurface").slice(0, 2);
   assert.equal(eyes.length, 2);
@@ -152,7 +152,7 @@ test("Piscada fecha e reabre os dois olhos, sem deslocar a pele", () => {
 });
 test("Flutuação e ondulação independentes, com redução de movimento", () => {
   const avatar = model(),
-    c = createRai(),
+    c = createRaia(),
     tick = animate(avatar, c);
   c.play("idle");
   const positions = [],
@@ -177,8 +177,8 @@ test("Flutuação e ondulação independentes, com redução de movimento", () =
   );
 });
 test("API, saudação e expressões do rosto", () => {
-  const c = createRai();
-  assert.match(c.get().message, /Olá! Eu sou a rAI/);
+  const c = createRaia();
+  assert.match(c.get().message, /Olá! Eu sou a raIA/);
   for (const [fn, action] of Object.entries({
     wave: "wave",
     think: "think",
@@ -209,9 +209,9 @@ test("API, saudação e expressões do rosto", () => {
   }
   assert(Math.max(...samples) - Math.min(...samples) > 0.09);
 });
-import { states, expressions } from "../src/rai/controllers/behavior.ts";
+import { states, expressions } from "../src/raia/controllers/behavior.ts";
 test("Prioridade, duração e interrupção de curiosidade", () => {
-  const c = createRai();
+  const c = createRaia();
   assert.equal(c.get().state, "greeting");
   c.tune("duration", 2);
   c.tick(2, false);
@@ -232,7 +232,7 @@ test("Prioridade, duração e interrupção de curiosidade", () => {
   assert.equal(c.get().state, "idle");
 });
 test("Nove estados, oito expressões e limites", () => {
-  const c = createRai();
+  const c = createRaia();
   for (const [state, gesture] of Object.entries(states)) {
     assert(c.transition(state, "manual"));
     assert.equal(c.get().animation, gesture);
@@ -249,7 +249,7 @@ test("Nove estados, oito expressões e limites", () => {
   assert.equal(c.get().intensity, 0.25);
 });
 test("Saída do cursor e amplitude de voz", () => {
-  const c = createRai(),
+  const c = createRaia(),
     r = model(),
     step = animate(r, c),
     pointer = new Vector2(1, 0.4);

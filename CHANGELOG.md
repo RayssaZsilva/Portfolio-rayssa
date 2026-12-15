@@ -1,0 +1,11 @@
+# Histórico da raIA
+
+## 1.8 — Identidade oficial
+
+- A assistente passa a se chamar **raIA**, união de Rayssa e Inteligência Artificial. A mudança inclui o site, o currículo, a apresentação no Gemini, o catálogo e a leitura em voz alta.
+- O chat migra o histórico local e os cartões de projeto no mesmo navegador e origem. A migração mantém as mensagens escritas pelo visitante.
+- A API continua usando `/api/chat` e `/api/health`. A versão do backend é independente da versão da personagem.
+
+## 1.8 — Conversa contínua
+
+- O visitante pode conversar por voz, pausar, retomar, interromper uma resposta ou encerrar a escuta. O modo de texto oferece leitura por mensagem e ditado individual.

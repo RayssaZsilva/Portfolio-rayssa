@@ -1,8 +1,8 @@
-# Conversa por voz com a rAI
+# Conversa por voz com a raIA
 
 ## Como experimentar
 
-1. Abra a Preview HTTPS no Chrome ou Edge atualizado. Abra o chat e toque no microfone. Autorize o acesso e diga “Qual é a finalidade do MedBox?”. A rAI fica atenta. Ao terminar, aguarde o navegador detectar a pausa, revise o texto e envie. O X ou Esc cancela o ditado e preserva o rascunho.
+1. Abra a Preview HTTPS no Chrome ou Edge atualizado. Abra o chat e toque no microfone. Autorize o acesso e diga “Qual é a finalidade do MedBox?”. A raIA fica atenta. Ao terminar, aguarde o navegador detectar a pausa, revise o texto e envie. O X ou Esc cancela o ditado e preserva o rascunho.
 2. Durante a consulta, observe a expressão pensativa. No modo convencional, “Ouvir resposta” lê apenas a mensagem escolhida. Para alternar automaticamente entre fala e escuta, selecione “Iniciar conversa por voz”.
 3. Pergunte “E quais tecnologias ele usa?”. Confira o contexto, os gestos e os botões do projeto. Use “Parar” ou Esc durante a leitura. Abrir o microfone também interrompe a voz. Se o motor ainda estiver falando, tente novamente após o aviso.
 4. Bloqueie o microfone nas permissões do site e confirme que ainda é possível digitar e enviar. Teste também no celular com o teclado aberto e com movimento reduzido.
@@ -17,9 +17,9 @@ Cada trecho usa pitch 1.3, rate 0.95 e volume 0.85. O motor pode limitar ou igno
 
 ## Implementação e testes
 
-O módulo src/voice/webSpeech.js fornece listen, read e watchVoices. Outro provedor pode ser injetado em useVoice mantendo os eventos e as funções de cancelamento. O módulo text.js extrai texto do Markdown e divide a leitura em trechos curtos. A animação acompanha início, pausa, retomada e fim da reprodução. Quando há eventos de posição, eles orientam a boca. Nos demais motores a articulação é rítmica. Não há alinhamento por fonema.
+O módulo src/voice/webSpeech.js fornece listen, read e watchVoices. Outro provedor pode ser injetado em useRaiaVoice mantendo os eventos e as funções de cancelamento. O módulo text.js extrai texto do Markdown e divide a leitura em trechos curtos. A animação acompanha início, pausa, retomada e fim da reprodução. Quando há eventos de posição, eles orientam a boca. Nos demais motores a articulação é rítmica. Não há alinhamento por fonema.
 
-Execute `node --test tests/voice.mjs tests/rai.mjs`. Com o site ativo na porta 5176, execute `python tests/voice_browser.py` com Playwright e Chromium. BASE_URL permite outra origem. Os testes isolam eventos do navegador e respostas HTTP para verificar a interface sem enviar áudio ou consumir cota. A validação de áudio real e do Gemini na Preview é separada.
+Execute `node --test tests/voice.mjs tests/raia.mjs`. Com o site ativo na porta 5176, execute `python tests/voice_browser.py` com Playwright e Chromium. BASE_URL permite outra origem. Os testes isolam eventos do navegador e respostas HTTP para verificar a interface sem enviar áudio ou consumir cota. A validação de áudio real e do Gemini na Preview é separada.
 
 ## Pronúncia técnica
 
@@ -29,11 +29,11 @@ O adaptador aplica o mapa depois de remover a marcação e antes de dividir a fa
 
 Para revisar a pronúncia, compare a leitura de “O MedBox 1.0 usa MicroPython no ESP32” e “O frontend usa React Native e TypeScript” em cada dispositivo. Os testes verificam o texto enviado ao motor. A pronúncia final varia conforme a voz instalada.
 
-## rAI v1.8 — conversa contínua
+## raIA v1.8 — conversa contínua
 
 Em HTTPS, com reconhecimento e síntese disponíveis, selecione **Iniciar conversa por voz** e autorize o microfone. Esse botão habilita envio e leitura automáticos para a conversa. O botão de ditado avulso continua permitindo revisar antes de enviar.
 
-A rAI envia a transcrição final ao encerrar cada escuta. O microfone permanece desligado enquanto o Gemini responde e enquanto a voz é reproduzida. Após o último trecho ou a interrupção da leitura, há uma espera de 550 ms antes da próxima escuta. A resposta escrita continua no histórico com as ações e referências de projetos. O campo opcional voice_mode pede ao Gemini uma resposta breve sem mudar o contexto ou as ferramentas.
+A raIA envia a transcrição final ao encerrar cada escuta. O microfone permanece desligado enquanto o Gemini responde e enquanto a voz é reproduzida. Após o último trecho ou a interrupção da leitura, há uma espera de 550 ms antes da próxima escuta. A resposta escrita continua no histórico com as ações e referências de projetos. O campo opcional voice_mode pede ao Gemini uma resposta breve sem mudar o contexto ou as ferramentas.
 
 - **Parar** interrompe a fala e libera a próxima pergunta.
 - **Pausar** interrompe a captura ou leitura. Uma resposta já solicitada ainda pode chegar por escrito. Use **Retomar** para voltar a ouvir.

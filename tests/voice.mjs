@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { speechText, phrases } from "../src/voice/text.js";
-import { createRai } from "../src/rai/controllers/index.ts";
+import { createRaia } from "../src/raia/controllers/index.ts";
 
 test("Filtra Markdown, imagens, URLs e código, preservando texto e nomes", () => {
   const text = speechText("**Achô** e [MedBox](https://example.org)\n\n`código` ![foto](foto.png)\n\n~~~js\nalert(123)\n~~~\n\nhttps://example.com/abc");
@@ -17,17 +17,17 @@ test("Trechos de leitura preservam a ordem e o conteúdo", () => {
 });
 
 test("A fala acompanha a reprodução sem expirar após quatro segundos", () => {
-  const rai = createRai();
-  rai.play("speak", "agent", undefined, "fala longa");
-  rai.setSpeechIndex(5);
-  rai.tick(15, false);
-  assert.equal(rai.get().state, "speaking");
-  assert.equal(rai.speechProgress(), 0.5);
-  rai.transition("idle");
-  assert.equal(rai.speechProgress(), null);
-  rai.transition("speaking");
-  rai.tick(5, false);
-  assert.equal(rai.get().state, "idle");
+  const raia = createRaia();
+  raia.play("speak", "agent", undefined, "fala longa");
+  raia.setSpeechIndex(5);
+  raia.tick(15, false);
+  assert.equal(raia.get().state, "speaking");
+  assert.equal(raia.speechProgress(), 0.5);
+  raia.transition("idle");
+  assert.equal(raia.speechProgress(), null);
+  raia.transition("speaking");
+  raia.tick(5, false);
+  assert.equal(raia.get().state, "idle");
 });
 
 import { selectVoice, webSpeech } from "../src/voice/webSpeech.js";
@@ -91,4 +91,8 @@ test("Aguarda a liberação do microfone mesmo com cancelamento assíncrono", ()
   sessions[0].onend();
   engine.listen(handlers);
   assert.equal(sessions.length, 2);
+});
+
+test("A raIA mantém sua pronúncia em português", () => {
+  assert.equal(pronounce("Sou a raIA."), "Sou a ráia.");
 });

@@ -1,7 +1,7 @@
 import { resume } from "../portfolio";
 import { motion } from "framer-motion";
 import { lazy, Suspense } from "react";
-const Avatar3D = lazy(() => import("./Avatar3D"));
+const RaiaAvatar3D = lazy(() => import("./RaiaAvatar3D"));
 import CalendarioCard from "./CalendarioCard";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 
@@ -89,7 +89,7 @@ export default function Hero(props) {
 
         <div className="hero-glow"></div>
 
-        <Suspense fallback={<div className="avatar3d" aria-label="Carregando rAI 3D" />}><Avatar3D {...props} /></Suspense>
+        <Suspense fallback={<div className="avatar3d" aria-label="Carregando raIA 3D" />}><RaiaAvatar3D {...props} /></Suspense>
 
         <div className="calendar-position">
           <CalendarioCard />
