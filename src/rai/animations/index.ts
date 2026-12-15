@@ -113,7 +113,7 @@ export function animate(root: T.Group, api: Rai) {
     const energy = articulation(
       time,
       state.text,
-      age / state.duration,
+      api.speechProgress() ?? age / state.duration,
       api.speechLevel(),
     );
     mouth.scale.y = mix(

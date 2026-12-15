@@ -1,0 +1,103 @@
+import { phrases } from "./text.js";
+
+const language = "pt-BR";
+const speechErrors = {
+  "not-allowed": "Microfone bloqueado. Permita o acesso no navegador ou digite.",
+  "service-not-allowed": "Ditado bloqueado pelo navegador. Use o teclado.",
+  "audio-capture": "Microfone indisponível. Confira o dispositivo ou digite.",
+  "no-speech": "Não ouvi sua voz. Tente novamente ou digite.",
+  "network": "Falha na conexão do ditado. Tente novamente ou digite.",
+  "language-not-supported": "Ditado em português indisponível. Use o teclado.",
+};
+
+export function selectVoice(voices) {
+  const score = voice => {
+    const tag = voice.lang.replace("_", "-").toLowerCase();
+    if (!/^pt(-|$)/.test(tag)) return -1;
+    const female = /francisca|luciana|maria|fernanda|vitória|vitoria|camila|thalita|hel(o|ô)isa|let[ií]cia|female/i.test(voice.name);
+    const natural = /natural|neural|premium|enhanced/i.test(voice.name);
+    return (tag === "pt-br" ? 10 : 0) + (female ? 4 : 0) + (natural ? 2 : 0) + Number(!!voice.default);
+  };
+  return voices.filter(v => score(v) >= 0).sort((a, b) => score(b) - score(a))[0];
+}
+
+export function webSpeech(browser = window) {
+  const Recognition = browser.SpeechRecognition || browser.webkitSpeechRecognition;
+  const synth = browser.speechSynthesis;
+  const canRead = !!(synth && browser.SpeechSynthesisUtterance);
+  const canListen = !!(browser.isSecureContext && Recognition);
+
+  function listen({ ready, partial, done, fail }) {
+    // Some engines stop asynchronously after cancel().
+    if (synth?.speaking || synth?.pending) {
+      fail("Aguarde a voz parar e toque no microfone novamente.");
+      return;
+    }
+    const mic = new Recognition();
+    mic.lang = language;
+    mic.continuous = false;
+    mic.interimResults = true;
+    mic.maxAlternatives = 1;
+    let final = "";
+    mic.onstart = ready;
+    mic.onresult = event => {
+      const results = Array.from(event.results);
+      final = results.filter(result => result.isFinal).map(r => r[0].transcript).join(" ").trim();
+      partial(results.map(r => r[0].transcript).join(" ").trim());
+    };
+    mic.onerror = event => fail(speechErrors[event.error] || "O ditado falhou. Use o teclado.");
+    mic.onend = () => final ? done(final) : fail(speechErrors["no-speech"]);
+    mic.start();
+    return () => {
+      try { mic.abort(); } catch { /* The browser already ended capture. */ }
+    };
+  }
+
+  function read(text, { start, boundary, pause, done, fail }) {
+    const voice = selectVoice(synth.getVoices());
+    const queue = phrases(text);
+    let current;
+    let cancelled = false;
+    const play = () => {
+      if (cancelled) return;
+      if (!queue.length) return done();
+      const phrase = queue.shift();
+      const audio = new browser.SpeechSynthesisUtterance(phrase);
+      current = audio;
+      audio.lang = voice?.lang || language;
+      if (voice) audio.voice = voice;
+      audio.rate = 0.98;
+      audio.pitch = 1.04;
+      audio.onstart = audio.onresume = () => start(phrase);
+      audio.onboundary = e => boundary(e.charIndex);
+      audio.onpause = pause;
+      audio.onend = () => {
+        if (cancelled || current !== audio) return;
+        if (queue.length) pause();
+        play();
+      };
+      audio.onerror = () => fail("Leitura indisponível. Confira as vozes em português do dispositivo.");
+      try {
+        synth.speak(audio);
+      } catch {
+        fail("Não foi possível iniciar a leitura. A resposta continua no chat.");
+      }
+    };
+    play();
+    return () => {
+      cancelled = true;
+      synth.cancel();
+    };
+  }
+
+  return {
+    canRead, canListen, listen, read,
+    watchVoices(update) {
+      if (!canRead) return;
+      const refresh = () => update(selectVoice(synth.getVoices())?.name || "");
+      synth.addEventListener?.("voiceschanged", refresh);
+      refresh();
+      return () => synth.removeEventListener?.("voiceschanged", refresh);
+    },
+  };
+}

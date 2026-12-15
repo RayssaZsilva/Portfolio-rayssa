@@ -78,7 +78,8 @@ export function createRai() {
   let quiet = 0,
     threshold = 25 + Math.random() * 15,
     elapsed = 0,
-    level: number | null = null;
+    level: number | null = null,
+    speechIndex: number | null = null;
   const activity = () => {
     quiet = 0;
     if (data.source === "ambient" && data.state === "curious") play("idle");
@@ -101,6 +102,7 @@ export function createRai() {
             )!;
     elapsed = quiet = 0;
     level = null;
+    speechIndex = null;
     set({
       animation,
       state,
@@ -132,6 +134,8 @@ export function createRai() {
     return true;
   }
   function tick(dt: number, reduced: boolean) {
+    // Browser playback events own the lifetime of a spoken phrase.
+    if (data.animation === "speak" && speechIndex !== null) return;
     if (data.animation !== "idle" || data.source !== "ambient") {
       elapsed += dt;
       if (elapsed >= data.duration) play("idle");
@@ -150,6 +154,10 @@ export function createRai() {
     tick,
     activity,
     tune,
+    speechProgress: () => speechIndex === null ? null : speechIndex / Math.max(1, data.text.length),
+    setSpeechIndex: (index: number) => {
+      if (data.animation === "speak" && Number.isFinite(index)) speechIndex = index;
+    },
     speechLevel: () => level,
     setSpeechLevel: (v: number | null) => {
       level =
