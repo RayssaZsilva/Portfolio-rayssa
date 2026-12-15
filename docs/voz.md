@@ -20,3 +20,11 @@ Cada trecho usa pitch 1.3, rate 0.95 e volume 0.85. O motor pode limitar ou igno
 O módulo src/voice/webSpeech.js fornece listen, read e watchVoices. Outro provedor pode ser injetado em useVoice mantendo os eventos e as funções de cancelamento. O módulo text.js extrai texto do Markdown e divide a leitura em trechos curtos. A animação acompanha início, pausa, retomada e fim da reprodução. Quando há eventos de posição, eles orientam a boca. Nos demais motores a articulação é rítmica. Não há alinhamento por fonema.
 
 Execute `node --test tests/voice.mjs tests/rai.mjs`. Com o site ativo na porta 5176, execute `python tests/voice_browser.py` com Playwright e Chromium. BASE_URL permite outra origem. Os testes isolam eventos do navegador e respostas HTTP para verificar a interface sem enviar áudio ou consumir cota. A validação de áudio real e do Gemini na Preview é separada.
+
+## Pronúncia técnica
+
+Edite o mapa em `src/voice/pronunciation.js` para acrescentar uma grafia original em minúsculas e a aproximação sonora em português. Cadastre variantes com e sem hífen quando necessário. A expressão mais longa tem prioridade. Para palavras ambíguas, prefira expressões completas como “suporte de TI”, preservando “para ti”.
+
+O adaptador aplica o mapa depois de remover a marcação e antes de dividir a fala em trechos. A mesma voz lê toda a resposta. O histórico, o ditado, os cartões e o texto visível conservam a grafia original. Versões explícitas como v1.4 e números após tecnologias como Python 3.12 recebem a palavra “ponto” entre componentes. Valores comuns fora desse contexto ficam intactos.
+
+Para revisar a pronúncia, compare a leitura de “O MedBox 1.0 usa MicroPython no ESP32” e “O frontend usa React Native e TypeScript” em cada dispositivo. Os testes verificam o texto enviado ao motor. A pronúncia final varia conforme a voz instalada.

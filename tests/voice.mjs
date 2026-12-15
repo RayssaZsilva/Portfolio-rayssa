@@ -50,3 +50,26 @@ test("Prioriza voz brasileira natural e evita abrir o microfone com áudio ativo
   engine.listen({ fail: message => { warning = message; } });
   assert.match(warning, /Aguarde/);
 });
+
+import { pronounce } from "../src/voice/pronunciation.js";
+
+test("Pronúncia pt-BR em frases mistas, compostos e versões", () => {
+  assert.equal(pronounce("O MEDBOX 1.0 usa MicroPython no ESP32 e LCD 16×2."),
+    "O méd bóks 1 ponto 0 usa máicro páiton no é ésse pê trinta e dois e éle cê dê dezesseis por dois.");
+  assert.equal(pronounce("StayFinder com REACT Native, React e Next.js 15.2.1."),
+    "stêi fáinder com riéct nêitiv, riéct e nékst jota ésse 15 ponto 2 ponto 1.");
+  assert.equal(pronounce("No GitHub, o back-end usa Python v3.12 e FastAPI com Docker."),
+    "No guít râb, o béck énd usa páiton versão 3 ponto 12 e fést a pê i com dóquer.");
+  assert.equal(pronounce("Frontend em TypeScript, JavaScript e Tailwind CSS. Machine Learning e APIs REST."),
+    "frânt énd em táip scrípt, djáva scrípt e têil uínd cê ésse ésse. machín lêrning e a pê is rést.");
+  assert.equal(pronounce("MedBox-3D versão 1.02"), "méd bóks três dê versão 1 ponto 0 2");
+});
+
+test("Preserva limites Unicode, valores comuns e texto de origem", () => {
+  const original = "préReact Reactivo GitHubber APIário _Python nextXjs 3.14, 1.500 e para ti.";
+  assert.equal(pronounce(original), original);
+  const chat = "**React** e [GitHub](https://github.com) com " + String.fromCharCode(96) + "JS" + String.fromCharCode(96);
+  const clean = speechText(chat);
+  assert.equal(pronounce(clean), "riéct e guít râb com.");
+  assert.equal(clean, "React e GitHub com.");
+});

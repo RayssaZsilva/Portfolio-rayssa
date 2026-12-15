@@ -1,3 +1,4 @@
+import { pronounce } from "./pronunciation.js";
 import { phrases } from "./text.js";
 
 const language = "pt-BR";
@@ -56,7 +57,7 @@ export function webSpeech(browser = window) {
 
   function read(text, { start, boundary, pause, done, fail }) {
     const voice = selectVoice(synth.getVoices());
-    const queue = phrases(text);
+    const queue = phrases(pronounce(text));
     let current;
     let cancelled = false;
     const play = () => {

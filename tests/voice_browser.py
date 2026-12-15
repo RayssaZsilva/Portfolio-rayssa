@@ -1,6 +1,6 @@
 """Exercise voice events with browser doubles; no audio or network provider required."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 url = os.getenv("BASE_URL", "http://127.0.0.1:5176")
 with sync_playwright() as p:
@@ -44,13 +44,14 @@ with sync_playwright() as p:
     state("listening")
     assert page.evaluate('mic.lang') == 'pt-BR'
     page.evaluate('mic.say("algo",false)')
-    assert field.input_value() == 'Conte algo'
+    expect(field).to_have_value("Conte algo")
     click("Cancelar ditado")
     page.evaluate('mic.say("texto tardio",true)')
     assert field.input_value() == "Conte"
     click(mic)
     page.evaluate('mic.say("sobre o MedBox",true)')
-    assert field.input_value() == "Conte sobre o MedBox" and not requests
+    expect(field).to_have_value("Conte sobre o MedBox")
+    assert not requests
     click("Enviar mensagem")
     state("thinking")
     payload = {"response":"**MedBox** [organiza doses](https://example.org).",
@@ -59,7 +60,9 @@ with sync_playwright() as p:
     page.locator(".rai-result strong").wait_for()
     assert "play" not in page.evaluate("events")
     click("Ouvir resposta")
-    assert page.evaluate("audio.text") == "MedBox organiza doses."
+    assert page.evaluate("audio.text") == "méd bóks organiza doses."
+    assert page.get_by_text("MedBox organiza doses.", exact=True).is_visible()
+    assert page.locator(".rai-result strong").inner_text() == "MEDBOX 1.0"
     assert page.evaluate("[audio.pitch, audio.rate, audio.volume]") == [1.3, 0.95, 0.85]
     assert page.evaluate("audio.voice.name") == "Francisca Natural"
     page.evaluate("audio.onstart();audio.onboundary({charIndex:4})")
