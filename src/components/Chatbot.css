@@ -886,7 +886,6 @@
   color: #ffdeed;
   background: #92214c99;
 }
-.chatbot-window .rai-voice-toggle[aria-pressed="true"] { color: #d3ffed; }
 .chatbot-window :is(.rai-mic, .rai-voice-toggle, .rai-stop, .rai-read):enabled:hover { background: #864acc66; }
 .chatbot-window :is(.rai-mic, .rai-voice-toggle, .rai-read):disabled { opacity: .5; cursor: default; }
 @media (max-width: 420px) {
@@ -894,7 +893,8 @@
   .chatbot-window .rai-voice-toggle, .chatbot-window .rai-stop { font-size: 12px; }
 }
 
-.rai-voice-bar { flex-wrap: wrap; row-gap: 0; }
+.rai-voice-bar { flex-wrap: wrap; row-gap: 0; justify-content: center; }
+.rai-start + .rai-voice-status:not(:empty) { flex-basis: 100%; text-align: center; }
 .chatbot-window .rai-start { color: #d5c1ff; background: #a855f726; padding-inline: 8px; }
 .rai-voice-status:not(:empty) { min-width: 88px; padding-block: 4px; }
 .rai-voice-status:empty { display: none; }

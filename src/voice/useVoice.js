@@ -7,8 +7,6 @@ const idle = { phase: "idle", notice: "" };
 export function useVoice(rai, setMessage, { isOpen, isLoading, onQuestion }, provider = webSpeech) {
   const [engine] = useState(provider);
   const [voiceName, setVoiceName] = useState("");
-  const [enabled, setEnabled] = useState(false);
-  const consent = useRef(false);
   const [state, setState] = useState(idle);
   const active = useRef(null);
 
@@ -133,9 +131,9 @@ export function useVoice(rai, setMessage, { isOpen, isLoading, onQuestion }, pro
     }
   }
 
-  function read(markdown, manual = false, conversation = false) {
-    if (!manual && (document.hidden || (conversation && modeRef.current !== "active"))) return false;
-    if (!engine.canRead || (!manual && !conversation && !consent.current)) return false;
+  function read(markdown, source) {
+    if (!engine.canRead || document.hidden) return false;
+    if (source !== "manual" && !(source === "continuous" && modeRef.current === "active")) return false;
     const text = speechText(markdown);
     if (!text) {
       stop("Não há texto para ler.");
@@ -168,14 +166,8 @@ export function useVoice(rai, setMessage, { isOpen, isLoading, onQuestion }, pro
     return true;
   }
 
-  function toggle() {
-    consent.current = !consent.current;
-    setEnabled(consent.current);
-    if (!consent.current) stop();
-  }
-
   return {
-    ...state, mode, end, pause, resume, voiceName, enabled, toggle, stop, read, dictate,
+    ...state, mode, end, pause, resume, voiceName, stop, read, dictate,
     canRead: engine.canRead, canListen: engine.canListen,
     recording: ["requesting", "listening"].includes(state.phase),
     reading: ["preparing", "speaking"].includes(state.phase),

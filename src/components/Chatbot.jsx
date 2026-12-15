@@ -1,4 +1,4 @@
-import { AudioLines, Mic, Volume2, VolumeX, Square, X } from "lucide-react";
+import { AudioLines, Mic, Volume2, Square, X } from "lucide-react";
 import { useVoice } from "../voice/useVoice";
 import PortfolioActions from "./PortfolioActions";
 import { resume } from "../portfolio";
@@ -251,9 +251,9 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
         result,
       ]);
       if (windowRef.current) {
-        const readingReply = (spoken || !continuous) && voice.read(result.text, false, spoken);
+        if (spoken) voice.read(result.text, "continuous");
         // A delayed voice reply after pause/end stays in the transcript only.
-        setReply(spoken || readingReply ? { voice: true } : result);
+        setReply(spoken ? { voice: true } : result);
       }
     } catch {
       if (windowRef.current) setReply({ error: true });
@@ -347,10 +347,10 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                       </ReactMarkdown>
                       <PortfolioActions actions={msg.actions} close={closeChat} />
                       {voice.canRead && !msg.error && msg !== WELCOME && (
-                        <button type="button" className="rai-read" disabled={recording || isLoading}
+                        <button type="button" className="rai-read" title={voice.voiceName || undefined} disabled={recording || isLoading}
                           onClick={() => {
                             setReply({ voice: true });
-                            voice.read(msg.text, true);
+                            voice.read(msg.text, "manual");
                           }}>
                           <Volume2 size={16} aria-hidden="true" /> Ouvir resposta
                         </button>
@@ -395,15 +395,6 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
           </div>
 
           <div className="rai-voice-bar">
-            {!continuous && voice.canRead && (
-              <button type="button" className="rai-voice-toggle" aria-pressed={voice.enabled}
-                aria-label="Ler novas respostas em voz alta" disabled={recording}
-                title={voice.voiceName || "Voz em português do navegador"}
-                onClick={voice.toggle}>
-                {voice.enabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
-                {voice.enabled ? "Voz ligada" : "Voz desligada"}
-              </button>
-            )}
             {!continuous && voice.canRead && voice.canListen && !reading && !recording && (
               <button type="button" className="rai-voice-toggle rai-start" disabled={isLoading}
                 title="Envia a fala automaticamente e volta a ouvir após cada resposta"

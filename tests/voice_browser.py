@@ -37,7 +37,14 @@ with sync_playwright() as p:
         page.wait_for_selector('[data-state="' + value + '"]', state="attached")
     click("Abrir chat")
     mic = "Ditar mensagem"
-    toggle = "Ler novas respostas em voz alta"
+    assert not page.get_by_role("button", name="Ler novas respostas em voz alta").count()
+    def check_center():
+        offset = page.locator(".rai-start").evaluate("""button => {
+          const a = button.getBoundingClientRect(), b = button.parentElement.getBoundingClientRect();
+          return (a.left + a.right - b.left - b.right) / 2;
+        }""")
+        assert abs(offset) < 1
+    check_center()
     field = page.get_by_role("textbox")
     field.fill("Conte")
     click(mic)
@@ -69,12 +76,14 @@ with sync_playwright() as p:
     state("speaking")
     click("Interromper fala")
     state("idle")
-    click(toggle)
     field.fill("E o circuito?")
     click("Enviar mensagem")
     state("thinking")
     page.wait_for_timeout(150)
     requests[1].fulfill(json=payload)
+    expect(page.locator(".rai-read")).to_have_count(2)
+    assert page.evaluate('events.filter(x=>x==="play").length') == 1
+    click("Ouvir resposta")
     page.wait_for_function('events.filter(x=>x==="play").length===2')
     state("idle")
     page.evaluate("audio.onstart()")
@@ -95,7 +104,7 @@ with sync_playwright() as p:
     page.get_by_text("Microfone bloqueado.", exact=False).wait_for()
     assert field.is_editable()
     click("Ouvir resposta")
-    click(toggle)
+    click("Interromper fala")
     assert page.evaluate("events.at(-1)") == "stop"
     click(mic)
     click("Fechar assistente")
@@ -157,6 +166,7 @@ with sync_playwright() as p:
     expect(status).to_contain_text("Conversa pausada")
     click(end)
     expect(status).to_have_text("Microfone desativado.")
+    check_center()
     click(start)
     listening()
     page.evaluate('mic.onerror({error:"not-allowed"})')
