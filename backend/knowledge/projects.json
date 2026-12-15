@@ -1,7 +1,7 @@
 [
   {
     "titulo": "raIA",
-    "logo": "https://img.icons8.com/?size=100&id=45060&format=png&color=000000",
+    "logo": "/icons/45060.png",
     "descricao": "raIA une Rayssa e Inteligência Artificial. É a assistente virtual 3D que apresenta a trajetória e os projetos da Rayssa por texto e voz.",
     "tecnologias": [
       "React",
@@ -39,7 +39,7 @@
   },
   {
     "titulo": "Achô",
-    "logo": "https://img.icons8.com/?size=100&id=64714&format=png&color=000000",
+    "logo": "/icons/64714.png",
     "descricao": "Permite buscar hospedagens por cidade e comparar opções a partir dos detalhes dos hotéis.",
     "tecnologias": [
       "React",
@@ -76,7 +76,7 @@
   },
   {
     "titulo": "TopUm",
-    "logo": "https://img.icons8.com/?size=100&id=109679&format=png&color=000000",
+    "logo": "/icons/109679.png",
     "descricao": "Organiza tarefas escolares e prazos em um só lugar.",
     "tecnologias": [
       "React",
@@ -104,7 +104,7 @@
   },
   {
     "titulo": "Izipis",
-    "logo": "https://img.icons8.com/?size=100&id=108565&format=png&color=000000",
+    "logo": "/icons/108565.png",
     "descricao": "Sistema de ponto de venda e controle de estoque para pequenos e médios mercados.",
     "tecnologias": [
       "React",

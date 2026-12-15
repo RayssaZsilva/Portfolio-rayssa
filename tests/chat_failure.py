@@ -6,7 +6,7 @@ with sync_playwright() as engine:
     browser=engine.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-webgl'])
     page=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
     page.goto(os.getenv('BASE_URL', 'http://localhost:5174'),wait_until='domcontentloaded')
-    page.get_by_role('button',name='Abrir chat',exact=True).click()
+    page.get_by_role('button',name='Chat raIA — abrir conversa',exact=True).click()
     box=page.get_by_role('textbox')
     box.fill('Quero conhecer os projetos')
     with page.expect_response('**/api/chat') as result:

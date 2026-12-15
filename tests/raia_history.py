@@ -16,7 +16,7 @@ with sync_playwright() as engine:
     }""")
     for _ in range(2):
         page.reload()
-        page.get_by_role("button", name="Abrir chat", exact=True).click()
+        page.get_by_role("button", name="Chat raIA — abrir conversa", exact=True).click()
         expect(page.locator(".raia-result strong")).to_have_text("raIA")
         expect(page.get_by_text("Sou a raIA.", exact=True)).to_be_visible()
         assert page.evaluate('localStorage.getItem("rai-chat-v2")') is None

@@ -189,3 +189,5 @@ Licença
 </h1>
 
 Este projeto foi desenvolvido para fins de estudo, aprendizado e composição de portfólio.
+
+Os ícones de projetos e redes sociais em `public/icons` são do [Icons8](https://icons8.com/). A fonte Outfit v15 é distribuída localmente pelo Fontsource sob a licença OFL.

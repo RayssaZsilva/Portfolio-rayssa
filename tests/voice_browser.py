@@ -35,7 +35,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name=label, exact=True).last.click()
     def state(value):
         page.wait_for_selector('[data-state="' + value + '"]', state="attached")
-    click("Abrir chat")
+    click("Chat raIA — abrir conversa")
     mic = "Ditar mensagem"
     assert not page.get_by_role("button", name="Ler novas respostas em voz alta").count()
     def check_center():
@@ -69,12 +69,13 @@ with sync_playwright() as p:
     click("Ouvir resposta")
     assert page.evaluate("audio.text") == "méd bóks organiza doses."
     assert page.get_by_text("MedBox organiza doses.", exact=True).is_visible()
+    assert page.locator(".chatbot-message a[href*=example]").count() == 0
     assert page.locator(".raia-result strong").inner_text() == "MEDBOX 1.0"
     assert page.evaluate("[audio.pitch, audio.rate, audio.volume]") == [1.3, 0.95, 0.85]
     assert page.evaluate("audio.voice.name") == "Francisca Natural"
     page.evaluate("audio.onstart();audio.onboundary({charIndex:4})")
     state("speaking")
-    click("Interromper fala")
+    click("Parar de falar")
     state("idle")
     field.fill("E o circuito?")
     click("Enviar mensagem")
@@ -104,13 +105,13 @@ with sync_playwright() as p:
     page.get_by_text("Microfone bloqueado.", exact=False).wait_for()
     assert field.is_editable()
     click("Ouvir resposta")
-    click("Interromper fala")
+    click("Parar de falar")
     assert page.evaluate("events.at(-1)") == "stop"
     click(mic)
     click("Fechar assistente")
     assert page.evaluate("events.at(-1)") == "abort"
     # Continuous mode shares the real chat history. Only browser APIs and HTTP are doubled.
-    click("Abrir chat")
+    click("Chat raIA — abrir conversa")
     start = "Iniciar conversa por voz"
     end = "Encerrar conversa por voz"
     status = page.locator(".raia-voice-status")
@@ -132,7 +133,7 @@ with sync_playwright() as p:
     assert ask("Explique o MedBox")["message"] == "Explique o MedBox"
     assert len(requests) == 3
     requests[2].fulfill(json=payload)
-    page.get_by_role("button", name="Interromper fala").wait_for()
+    page.get_by_role("button", name="Parar de falar").wait_for()
     page.evaluate("audio.onstart();previous.say('eco', true)")
     state("speaking")
     expect(status).to_have_text("Respondendo…")
@@ -144,7 +145,7 @@ with sync_playwright() as p:
     assert data["history"][-2]["content"] == "Explique o MedBox"
     assert data["history"][-1]["projects"] == ["MEDBOX 1.0"]
     requests[3].fulfill(json=payload)
-    click("Interromper fala")
+    click("Parar de falar")
     listening()
     click("Pausar")
     page.evaluate("mic.say('ignorar',true); audio.onend()")
@@ -203,7 +204,7 @@ with sync_playwright() as p:
       Object.defineProperty(window,"speechSynthesis",{value:null});
     """)
     page.goto(url, wait_until="domcontentloaded")
-    click("Abrir chat")
+    click("Chat raIA — abrir conversa")
     assert page.locator(".raia-mic,.raia-voice-toggle,.raia-start").count()==0
     assert page.get_by_role("textbox").is_editable()
     print("PASS text-only fallback")

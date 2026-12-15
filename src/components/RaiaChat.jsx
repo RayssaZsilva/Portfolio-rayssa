@@ -302,12 +302,12 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
           aria-hidden={avatarVisible}
           tabIndex={avatarVisible ? -1 : 0}
           onClick={() => setIsOpen(true)}
-          aria-label="Abrir chat"
+          aria-label="Chat raIA — abrir conversa"
         >
           <span className="chatbot-button-text">
             Chat raIA
           </span>
-          <span className="chatbot-button-icon">
+          <span className="chatbot-button-icon" aria-hidden="true">
             🪼
           </span>
         </button>
@@ -363,7 +363,7 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
                 <div role={msg.error ? "alert" : undefined} className={`chatbot-message ${msg.sender}`}>
                   {msg.sender === "bot" ? (
                     <>
-                      <ReactMarkdown skipHtml components={{ img: () => null }}>
+                      <ReactMarkdown skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>
                         {msg.text}
                       </ReactMarkdown>
                       <PortfolioActions actions={msg.actions} close={closeChat} />
@@ -443,7 +443,7 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
                 onClick={() => voice.end("Microfone desativado.")}>Encerrar</button>
             )}
             {reading && (
-              <button className="raia-stop" type="button" aria-label="Interromper fala"
+              <button className="raia-stop" type="button" aria-label="Parar de falar"
                 onClick={() => voice.stop()}>
                 <Square size={12} fill="currentColor" /> Parar
               </button>

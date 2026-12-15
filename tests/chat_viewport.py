@@ -11,7 +11,7 @@ with sync_playwright() as p:
   route.fulfill(json={'response':'Resposta de teste.\n\n'+('Texto longo para testar a conversa. '*100)})
  page.route('**/api/chat',chat)
  page.goto(os.getenv('BASE_URL', 'http://localhost:5174'));page.wait_for_timeout(2000)
- page.get_by_role('button',name='Abrir chat',exact=True).click()
+ page.get_by_role('button',name='Chat raIA — abrir conversa',exact=True).click()
  for width in [320,375,390,430,768,1440,1920]:
   page.set_viewport_size({'width':width,'height':844})
   page.wait_for_function("""() => document.querySelector('.chatbot-window')

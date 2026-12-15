@@ -186,7 +186,7 @@ function FramePacer({ active, onReady }: Pick<Props, "active" | "onReady">) {
   const mounted = useRef(false);
   const reduced = useReducedMotion();
   useEffect(() => {
-    mounted.current = true;
+    mounted.current = !!active;
     if (active) invalidate();
     return () => { mounted.current = false; };
   }, [active, invalidate]);

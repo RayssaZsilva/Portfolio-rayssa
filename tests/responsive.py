@@ -31,7 +31,7 @@ with sync_playwright() as p:
    page.get_by_role('button',name='Abrir menu',exact=True).click()
    page.get_by_role('button',name='Sobre',exact=True).click();page.wait_for_timeout(900)
    assert page.locator('.about-card').bounding_box()['y'] >= 76
-  page.get_by_role('button',name='Abrir chat',exact=True).click()
+  page.get_by_role('button',name='Chat raIA — abrir conversa',exact=True).click()
   assert page.get_by_role('dialog').is_visible()
   page.get_by_role('textbox').fill('Teste de layout')
   page.screenshot(path=str(ARTIFACTS / f'chat-{w}.png')) if w in [320,390] else None
