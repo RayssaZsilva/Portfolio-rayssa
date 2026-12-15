@@ -35,6 +35,7 @@ Com um servidor local em execução, ajuste BASE_URL para sua porta. Os testes d
 export BASE_URL=http://127.0.0.1:5175
 python tests/raia_integration.py
 python tests/raia_access.py
+python tests/raia_gaze.py
 python tests/chat_viewport.py
 python tests/responsive.py
 python tests/full_width.py
@@ -60,3 +61,10 @@ A apresentação usa **raIA**. Os módulos usam `raia` em caminhos e seletores, 
 Na primeira abertura em uma mesma origem, `RaiaChat` prioriza `raia-chat-v2`. Se não houver histórico novo, lê a chave anterior e converte as respostas e referências de projetos. A chave antiga só é removida após gravar o histórico válido ou quando o visitante limpa a conversa. O armazenamento do navegador não migra entre domínios.
 
 Para verificar a migração, execute `BASE_URL=http://localhost:5173 python tests/raia_history.py` com Playwright e Chromium.
+
+
+## Olhar da raIA
+
+O controlador em `src/raia/controllers/gaze.ts` lê o mouse na janela e usa o centro do canvas em coordenadas da tela, tanto na página inicial quanto no chat. Rolagem e redimensionamento invalidam o cálculo. O quadro seguinte lê a posição uma vez, mesmo que vários eventos tenham chegado. A saída da janela e a perda de foco fazem a pose voltar ao repouso.
+
+O controlador de animações suaviza o olhar e limita a rotação do tronco. A rotação manual tem prioridade durante o arraste. A cena desliga o rastreamento fora da tela, em dispositivos apenas de toque e com a preferência de movimento reduzido. O movimento do mouse fora do canvas não aciona a expressão reservada ao contato direto com a personagem.

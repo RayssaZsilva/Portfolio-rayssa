@@ -13,17 +13,36 @@ import { useReducedMotion } from "framer-motion";
 import * as T from "three";
 import { model } from "./avatar/model";
 import { animate } from "./animations";
+import { createGaze } from "./controllers/gaze";
 import type { Raia } from "./controllers";
 type Props = { api: Raia; onClick?: () => void; onReady?: () => void; active?: boolean; compact?: boolean };
 function Scene({
   api,
   onClick,
   inside,
+  active,
 }: Props & { inside: { current: boolean } }) {
   const { quality } = useSyncExternalStore(api.subscribe, api.get);
   const root = useMemo(model, []),
     update = useMemo(() => animate(root, api), [root, api]),
     reduce = useReducedMotion();
+  const canvas = useThree(state => state.gl.domElement);
+  const gaze = useMemo(createGaze, []);
+  useEffect(() => {
+    if (!active || reduce) return;
+    const fine = window.matchMedia("(any-pointer: fine)");
+    let disconnect: (() => void) | undefined;
+    const sync = () => {
+      disconnect?.();
+      disconnect = fine.matches ? gaze.connect(canvas) : undefined;
+    };
+    sync();
+    fine.addEventListener("change", sync);
+    return () => {
+      fine.removeEventListener("change", sync);
+      disconnect?.();
+    };
+  }, [active, reduce, canvas, gaze]);
   const key = useRef<T.DirectionalLight>(null),
     rim = useRef<T.DirectionalLight>(null);
   const drag = useRef({
@@ -49,7 +68,7 @@ function Scene({
     },
     [root],
   );
-  useFrame(({ camera, pointer }, dt) => {
+  useFrame(({ camera }, dt) => {
     if (camera instanceof T.PerspectiveCamera)
       camera.position.z = Math.max(17, 13.4 / camera.aspect);
     const d = drag.current,
@@ -66,13 +85,14 @@ function Scene({
         Math.cos(d.angle - root.rotation.y),
       ) *
       (1 - Math.exp(-dt * (d.down || reduce ? 25 : 4)));
+    const following = !d.down && gaze.sample(canvas);
     const l = update(
       Math.min(0.25, dt),
       camera,
-      pointer,
+      gaze.direction,
       inside.current && d.hover,
       !!reduce,
-      inside.current,
+      following,
     );
     key.current!.intensity = 1.32 * l;
     rim.current!.intensity = 2.74 * l;

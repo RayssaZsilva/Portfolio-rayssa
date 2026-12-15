@@ -88,7 +88,7 @@ export default function RaiaAvatar3D({ raia, dock, openChat, onVisibility, avata
             <button className="raia-offline" onClick={openChat} type="button">
               {dock ? "raIA" : "Conversar com a raIA · 3D indisponível"}
             </button>
-          ) : <RaiaAvatar api={raia} active={visible || !!dock} compact={!!dock}
+          ) : <RaiaAvatar api={raia} active={visible} compact={!!dock}
             onReady={() => setReady(true)} />}
         </div>, host)}
     </div>

@@ -14,14 +14,13 @@ export function animate(root: T.Group, api: Raia) {
   let stamp = -1,
     time = 0,
     age = 0;
-  const target = new T.Vector3();
   return (
     dt: number,
-    camera: T.Camera,
+    _camera: T.Camera,
     pointer: T.Vector2,
     hover: boolean,
     reduced: boolean,
-    inside = true,
+    hasPointer = true,
   ) => {
     api.tick(dt, reduced);
     const state = api.get();
@@ -46,26 +45,21 @@ export function animate(root: T.Group, api: Raia) {
       T.MathUtils.damp(x, y, reduced ? 30 : 7, dt);
     const { sin, cos } = Math,
       s = strength * (0.86 * sin(time * 2) + 0.14 * sin(time * 1.17)),
-      tracking = inside && (state.tracking || a === "lookAt");
-    target
-      .set(pointer.x, pointer.y, 0.5)
-      .unproject(camera)
-      .sub(camera.position)
-      .normalize()
-      .multiplyScalar(camera.position.length())
-      .add(camera.position);
-    root.worldToLocal(target);
-    const x =
-        tracking && !reduced
-          ? Math.tanh(target.x * 0.39) * Math.max(0, cos(root.rotation.y))
-          : 0,
-      y = tracking && !reduced ? Math.tanh((target.y - 1) * 0.45) : 0;
+      tracking = hasPointer && (state.tracking || a === "lookAt");
+    // Saturate each axis independently so a distant corner still moves both eyes.
+    // The root yaw belongs exclusively to manual rotation and the original poses.
+    const facing = tracking && !reduced ? Math.max(0, cos(root.rotation.y)) : 0;
+    const x = Math.tanh(pointer.x * 1.35) * facing;
+    const y = Math.tanh(pointer.y * 1.35) * facing;
     const { head, neck, torso, mouth } = map;
     root.position.y = mix(
       root.position.y,
       (state.floating ? 0.078 * s : 0) +
         (happy ? strength * 0.12 * (1 - cos(time * 5)) * 0.5 : 0),
     );
+    const lean = wave || think || a === "point" ? 0.35 : 1;
+    torso.rotation.y = T.MathUtils.damp(torso.rotation.y, x * 0.052 * lean, 4, dt);
+    torso.rotation.x = T.MathUtils.damp(torso.rotation.x, -y * 0.023 * lean, 4, dt);
     torso.scale.y = 1 + s * 0.007;
     if (map.fringe) map.fringe.rotation.z = 0.011 * sin(time * 1.91);
     if (map.dress) map.dress.rotation.y = 0.026 * sin(time * 1.58);

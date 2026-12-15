@@ -268,3 +268,79 @@ test("Saída do cursor e amplitude de voz", () => {
   assert(mouth.scale.y < 0.35);
   assert(Math.abs(r.getObjectByName("eye1").position.x) < 0.001);
 });
+
+import { createGaze } from "../src/raia/controllers/gaze.ts";
+
+test("Olhar global acompanha o centro real, rolagem, redimensionamento e saída", t => {
+  const win = new EventTarget();
+  globalThis.window = win;
+  globalThis.document = new EventTarget();
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  t.after(() => {
+    delete globalThis.window;
+    delete globalThis.document;
+    delete globalThis.ResizeObserver;
+  });
+  const gaze = createGaze();
+  let reads = 0;
+  const rect = { left: 550, top: 200, width: 300, height: 400 };
+  const canvas = { getBoundingClientRect() { reads++; return rect; } };
+  const disconnect = gaze.connect(canvas);
+  const move = (clientX, clientY, pointerType = "mouse") =>
+    win.dispatchEvent(Object.assign(new Event("pointermove"), {clientX, clientY, pointerType}));
+  move(300, 20, "touch");
+  assert.equal(gaze.sample(canvas), false);
+  move(100,400);
+  move(700,400);
+  assert.equal(reads, 0);
+  assert(gaze.sample(canvas));
+  assert.equal(gaze.direction.length(), 0);
+  gaze.sample(canvas);
+  assert.equal(reads, 1);
+  rect.top -= 150;
+  win.dispatchEvent(new Event("scroll"));
+  gaze.sample(canvas);
+  assert(gaze.direction.y < 0);
+  rect.left += 200;
+  win.dispatchEvent(new Event("resize"));
+  gaze.sample(canvas);
+  assert(gaze.direction.x < 0);
+  win.dispatchEvent(Object.assign(new Event("pointerout"), { pointerType:"mouse", relatedTarget:canvas }));
+  assert(gaze.sample(canvas));
+  win.dispatchEvent(Object.assign(new Event("pointerout"), { pointerType:"mouse", relatedTarget:null }));
+  assert.equal(gaze.sample(canvas), false);
+  move(600,250);
+  win.dispatchEvent(new Event("blur"));
+  assert.equal(gaze.sample(canvas), false);
+  disconnect();
+  move(10,10);
+  assert.equal(gaze.sample(canvas), false);
+});
+
+test("Olhos, cabeça e tronco seguem quatro direções sem deslocar a raiz ou cancelar gestos", () => {
+  const c = createRaia(), r = model(), update = animate(r, c);
+  const eye = r.getObjectByName("eye1"), head = r.getObjectByName("head");
+  const torso = r.getObjectByName("torso");
+  function run(x, y, count, present = true) {
+    const p = new Vector2(x,y);
+    for (let i=0; i<count; i++) update(1/60, camera, p, false, false, present);
+  }
+  c.play("idle");
+  for (const sign of [-1,1]) {
+    run(sign*8,0,90);
+    assert(eye.position.x * sign > .04 && head.rotation.y * sign > .18);
+    assert(torso.rotation.y * sign > .04 && Math.abs(torso.rotation.y) <= .052);
+    run(0,sign*8,90);
+    assert(eye.position.y * sign > .03 && head.rotation.x * sign < -.1);
+    assert(torso.rotation.x * sign < -.02 && Math.abs(torso.rotation.x) <= .023);
+  }
+  c.play("wave");
+  run(0,0,1,false);
+  assert(eye.position.y > .02);
+  run(0,0,85,false);
+  assert.equal(c.get().animation,"wave");
+  assert(Math.abs(eye.position.y) < .001 && Math.abs(torso.rotation.x) < .001);
+  assert.equal(r.rotation.y,0);
+  assert.equal(r.position.x,0);
+  assert.equal(r.position.z,0);
+});

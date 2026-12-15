@@ -1,79 +1,18 @@
-import {
-
-  useEffect,
-
-  useState
-
-} from "react";
+import { useEffect, useRef } from "react";
 
 export default function CustomCursor() {
-
-  const [
-
-    position,
-
-    setPosition
-
-  ] = useState({
-
-    x: 0,
-
-    y: 0
-
-  });
+  const cursor = useRef(null);
 
   useEffect(() => {
-
     if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
-
-    const mover = (e) => {
-
-      setPosition({
-
-        x: e.clientX,
-
-        y: e.clientY
-
-      });
-
+    const move = (event) => {
+      if (event.pointerType !== "mouse") return;
+      cursor.current.style.left = event.clientX + "px";
+      cursor.current.style.top = event.clientY + "px";
     };
-
-    window.addEventListener(
-
-      "mousemove",
-
-      mover
-
-    );
-
-    return () =>
-
-      window.removeEventListener(
-
-        "mousemove",
-
-        mover
-
-      );
-
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
   }, []);
 
-  return (
-
-    <div
-
-      className="cursor"
-
-      style={{
-
-        left: position.x,
-
-        top: position.y,
-
-      }}
-
-    />
-
-  );
-
+  return <div ref={cursor} className="cursor" aria-hidden="true" style={{ left: 0, top: 0 }} />;
 }
