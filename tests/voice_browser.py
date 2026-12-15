@@ -100,6 +100,90 @@ with sync_playwright() as p:
     click(mic)
     click("Fechar assistente")
     assert page.evaluate("events.at(-1)") == "abort"
+    # Continuous mode shares the real chat history. Only browser APIs and HTTP are doubled.
+    click("Abrir chat")
+    start = "Iniciar conversa por voz"
+    end = "Encerrar conversa por voz"
+    status = page.locator(".rai-voice-status")
+    def listening():
+        expect(status).to_have_text("Ouvindo você…")
+        state("listening")
+    def ask(text):
+        with page.expect_request("**/api/chat") as request:
+            page.evaluate("(text) => {window.previous = mic; mic.say(text, true); previous.onend()}", text)
+        expect(status).to_have_text("Pensando…")
+        state("thinking")
+        assert request.value.post_data_json["voice_mode"] is True
+        return request.value.post_data_json
+    click(start)
+    listening()
+    assert page.evaluate("document.querySelector('.chatbot-window').scrollWidth <= document.querySelector('.chatbot-window').clientWidth")
+    page.evaluate('mic.say("parcial",false)')
+    assert len(requests) == 2
+    assert ask("Explique o MedBox")["message"] == "Explique o MedBox"
+    assert len(requests) == 3
+    requests[2].fulfill(json=payload)
+    page.get_by_role("button", name="Interromper fala").wait_for()
+    page.evaluate("audio.onstart();previous.say('eco', true)")
+    state("speaking")
+    expect(status).to_have_text("Respondendo…")
+    page.wait_for_timeout(700)
+    assert page.evaluate("events.at(-1)") == "play" and len(requests) == 3
+    page.evaluate("audio.onend()")
+    listening()
+    data = ask("E o circuito?")
+    assert data["history"][-2]["content"] == "Explique o MedBox"
+    assert data["history"][-1]["projects"] == ["MEDBOX 1.0"]
+    requests[3].fulfill(json=payload)
+    click("Interromper fala")
+    listening()
+    click("Pausar")
+    page.evaluate("mic.say('ignorar',true); audio.onend()")
+    page.wait_for_timeout(700)
+    assert len(requests) == 4 and page.evaluate("events.at(-1)") == "abort"
+    click("Retomar")
+    listening()
+    page.evaluate('mic.onerror({error:"network"})')
+    expect(status).to_contain_text("Falha na conexão")
+    click("Retomar")
+    listening()
+    ask("E a placa?")
+    requests[4].abort()
+    expect(status).to_contain_text("Conversa pausada")
+    expect(field).to_be_editable()
+    click("Retomar")
+    listening()
+    field.fill("Texto")
+    expect(status).to_contain_text("Conversa pausada")
+    click(end)
+    expect(status).to_have_text("Microfone desativado.")
+    click(start)
+    listening()
+    page.evaluate('mic.onerror({error:"not-allowed"})')
+    expect(status).to_contain_text("Microfone bloqueado")
+    click("Retomar")
+    listening()
+    page.evaluate("mic.onend()")
+    expect(status).to_contain_text("Não ouvi")
+    click("Retomar")
+    listening()
+    ask("Outra pergunta")
+    click("Pausar")
+    before = page.evaluate("events.length")
+    requests[5].fulfill(json=payload)
+    expect(page.get_by_role("button", name="Retomar")).to_be_enabled()
+    state("idle")
+    assert page.evaluate("events.length") == before
+    click("Retomar")
+    listening()
+    page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    expect(page.get_by_role("button", name=start)).to_be_visible()
+    assert page.evaluate("events.at(-1)") == "abort"
+    click(start)
+    listening()
+    click("Fechar assistente")
+    assert page.evaluate("events.at(-1)") == "abort"
+    print("PASS continuous turns, history, interruptions, errors, typing, pagehide and close")
     assert not errors, errors
     print("PASS dictation, cancellation, opt-in, playback events, interruption, feedback prevention, denial")
     page.close()
@@ -110,7 +194,7 @@ with sync_playwright() as p:
     """)
     page.goto(url, wait_until="domcontentloaded")
     click("Abrir chat")
-    assert page.locator(".rai-mic,.rai-voice-toggle").count()==0
+    assert page.locator(".rai-mic,.rai-voice-toggle,.rai-start").count()==0
     assert page.get_by_role("textbox").is_editable()
     print("PASS text-only fallback")
     browser.close()

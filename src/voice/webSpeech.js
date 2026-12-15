@@ -29,7 +29,13 @@ export function webSpeech(browser = window) {
   const canRead = !!(synth && browser.SpeechSynthesisUtterance);
   const canListen = !!(browser.isSecureContext && Recognition);
 
+  let recognition = null;
   function listen({ ready, partial, done, fail }) {
+    // abort() can return before the native microphone is released.
+    if (recognition) {
+      fail("O microfone ainda está encerrando. Aguarde um instante e tente novamente.");
+      return;
+    }
     // Some engines stop asynchronously after cancel().
     if (synth?.speaking || synth?.pending) {
       fail("Aguarde a voz parar e toque no microfone novamente.");
@@ -48,8 +54,19 @@ export function webSpeech(browser = window) {
       partial(results.map(r => r[0].transcript).join(" ").trim());
     };
     mic.onerror = event => fail(speechErrors[event.error] || "O ditado falhou. Use o teclado.");
-    mic.onend = () => final ? done(final) : fail(speechErrors["no-speech"]);
-    mic.start();
+    mic.onend = () => {
+      if (recognition !== mic) return;
+      recognition = null;
+      if (final) done(final);
+      else fail(speechErrors["no-speech"]);
+    };
+    recognition = mic;
+    try {
+      mic.start();
+    } catch (error) {
+      recognition = null;
+      throw error;
+    }
     return () => {
       try { mic.abort(); } catch { /* The browser already ended capture. */ }
     };

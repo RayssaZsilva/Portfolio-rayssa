@@ -73,3 +73,22 @@ test("Preserva limites Unicode, valores comuns e texto de origem", () => {
   assert.equal(pronounce(clean), "riéct e guít râb com.");
   assert.equal(clean, "React e GitHub com.");
 });
+
+test("Aguarda a liberação do microfone mesmo com cancelamento assíncrono", () => {
+  const sessions = [];
+  class Recognition {
+    start() { sessions.push(this); }
+    abort() {}
+  }
+  const engine = webSpeech({ isSecureContext: true, SpeechRecognition: Recognition });
+  const warnings = [];
+  const handlers = { fail: message => warnings.push(message) };
+  const cancel = engine.listen(handlers);
+  cancel();
+  engine.listen(handlers);
+  assert.equal(sessions.length, 1);
+  assert.match(warnings[0], /encerrando/);
+  sessions[0].onend();
+  engine.listen(handlers);
+  assert.equal(sessions.length, 2);
+});

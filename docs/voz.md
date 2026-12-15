@@ -28,3 +28,19 @@ Edite o mapa em `src/voice/pronunciation.js` para acrescentar uma grafia origina
 O adaptador aplica o mapa depois de remover a marcação e antes de dividir a fala em trechos. A mesma voz lê toda a resposta. O histórico, o ditado, os cartões e o texto visível conservam a grafia original. Versões explícitas como v1.4 e números após tecnologias como Python 3.12 recebem a palavra “ponto” entre componentes. Valores comuns fora desse contexto ficam intactos.
 
 Para revisar a pronúncia, compare a leitura de “O MedBox 1.0 usa MicroPython no ESP32” e “O frontend usa React Native e TypeScript” em cada dispositivo. Os testes verificam o texto enviado ao motor. A pronúncia final varia conforme a voz instalada.
+
+## rAI v1.8 — conversa contínua
+
+Em HTTPS, com reconhecimento e síntese disponíveis, selecione **Iniciar conversa por voz** e autorize o microfone. Esse botão habilita envio e leitura automáticos para a conversa. O botão de ditado avulso continua permitindo revisar antes de enviar.
+
+A rAI envia a transcrição final ao encerrar cada escuta. O microfone permanece desligado enquanto o Gemini responde e enquanto a voz é reproduzida. Após o último trecho ou a interrupção da leitura, há uma espera de 550 ms antes da próxima escuta. A resposta escrita continua no histórico com as ações e referências de projetos. O campo opcional voice_mode pede ao Gemini uma resposta breve sem mudar o contexto ou as ferramentas.
+
+- **Parar** interrompe a fala e libera a próxima pergunta.
+- **Pausar** interrompe a captura ou leitura. Uma resposta já solicitada ainda pode chegar por escrito. Use **Retomar** para voltar a ouvir.
+- Digitar pausa a conversa. Um rascunho não é anexado à pergunta falada.
+- **Encerrar**, fechar o chat, limpar a conversa, ocultar a aba ou sair da página encerra o modo. Ele nunca reinicia ao recarregar.
+- Silêncio, permissão negada, falha de rede ou de reprodução pausam a conversa. Verifique a permissão e a conexão antes de retomar. É possível continuar por texto.
+
+O reconhecimento depende do navegador para detectar o fim da fala. Alguns dispositivos podem exigir novo gesto para autorizar o próximo turno. A espera reduz o risco de eco em alto-falantes, mas o ambiente acústico influencia o resultado. O site não armazena gravações. O histórico textual usa o mesmo armazenamento local do chat.
+
+Para validar com áudio real, pergunte “O que é o MedBox?”, aguarde a resposta e pergunte “E quais tecnologias ele usa?”. Interrompa a leitura, pause e retome, depois feche o chat e confira o indicador de microfone do dispositivo.

@@ -893,3 +893,11 @@
   .rai-voice-bar { padding: 0 6px; gap: 4px; }
   .chatbot-window .rai-voice-toggle, .chatbot-window .rai-stop { font-size: 12px; }
 }
+
+.rai-voice-bar { flex-wrap: wrap; row-gap: 0; }
+.chatbot-window .rai-start { color: #d5c1ff; background: #a855f726; padding-inline: 8px; }
+.rai-voice-status:not(:empty) { min-width: 88px; padding-block: 4px; }
+.rai-voice-status:empty { display: none; }
+@media (max-width: 420px) {
+  .chatbot-window .rai-start { padding-inline: 4px; }
+}

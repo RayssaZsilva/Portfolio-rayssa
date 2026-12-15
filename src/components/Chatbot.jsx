@@ -1,4 +1,4 @@
-import { Mic, Volume2, VolumeX, Square, X } from "lucide-react";
+import { AudioLines, Mic, Volume2, VolumeX, Square, X } from "lucide-react";
 import { useVoice } from "../voice/useVoice";
 import PortfolioActions from "./PortfolioActions";
 import { resume } from "../portfolio";
@@ -70,9 +70,14 @@ function loadMessages() {
 
 export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
   const [message, setMessage] = useState("");
-  const voice = useVoice(rai, setMessage);
-  const { phase, phrase, recording, reading } = voice;
   const [isLoading, setIsLoading] = useState(false);
+  const voice = useVoice(rai, setMessage, {
+    isOpen, isLoading, onQuestion: text => sendMessage(text, true),
+  });
+  const { phase, phrase, recording, reading } = voice;
+  const continuous = voice.mode !== "off";
+  const paused = voice.mode === "paused";
+  const dictating = recording && !continuous;
   const [messages, setMessages] = useState(loadMessages);
   const messagesEndRef = useRef(null);
   const sendingRef = useRef(false);
@@ -138,14 +143,14 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
       rai.transition("idle");
       return;
     }
-    if (recording || isLoading || !reply) {
+    if (recording || isLoading || (!reply && !continuous)) {
       const hold = () => rai.transition(isLoading ? "thinking" : "listening");
       hold();
       return rai.subscribe(() => {
         if (rai.get().state === "idle") hold();
       });
     }
-    if (reply.error || reply.voice) {
+    if (!reply || reply.error || reply.voice) {
       rai.transition("idle");
       return;
     }
@@ -156,10 +161,10 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
       } else rai.transition("listening");
     }, Math.min(3800, Math.max(1400, reply.text.length * 45)));
     return () => clearTimeout(timer);
-  }, [isOpen, isLoading, rai, reply, phase, phrase, recording]);
+  }, [isOpen, isLoading, rai, reply, phase, phrase, recording, continuous]);
 
   const closeChat = () => {
-    voice.stop();
+    voice.end();
     rai.transition("farewell");
     setReply(null);
     setIsOpen(false);
@@ -188,15 +193,15 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
   const clearChat = () => {
     if (sendingRef.current) return;
     setReply(null);
-    voice.stop();
+    voice.end();
     setMessages([WELCOME]);
     setMessage("");
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* Armazenamento indisponível */ }
   };
 
-  const sendMessage = async (suggestion) => {
+  async function sendMessage(suggestion, spoken = false) {
     const userMessage = (typeof suggestion === "string" ? suggestion : message).trim();
-    if (recording || !userMessage || userMessage.length > 4000 || sendingRef.current) return;
+    if (dictating || !userMessage || userMessage.length > 4000 || sendingRef.current) return;
 
     const history = messages
       .filter((item) => item.includeInHistory !== false)
@@ -209,10 +214,11 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
         }),
       }));
 
-    voice.stop();
+    if (continuous && !spoken) voice.pause();
+    else voice.stop();
     sendingRef.current = true;
     setIsLoading(true);
-    setMessage("");
+    if (!spoken) setMessage("");
     // Only complete exchanges should be included in future Gemini requests.
     const outgoing = { sender: "user", text: userMessage, includeInHistory: false };
     setMessages((prev) => {
@@ -230,7 +236,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage, history }),
+        body: JSON.stringify({ message: userMessage, history, ...(spoken && { voice_mode: true }) }),
       });
       status = response.status;
       const data = await response.json();
@@ -245,11 +251,14 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
         result,
       ]);
       if (windowRef.current) {
-        setReply(voice.read(result.text) ? { voice: true } : result);
+        const readingReply = (spoken || !continuous) && voice.read(result.text, false, spoken);
+        // A delayed voice reply after pause/end stays in the transcript only.
+        setReply(spoken || readingReply ? { voice: true } : result);
       }
     } catch {
       if (windowRef.current) setReply({ error: true });
-      setMessage(userMessage);
+      if (spoken) voice.pause();
+      if (!spoken || !message) setMessage(userMessage);
       const text = errorMessage(status, controller.signal.aborted ? "timeout" : code);
       setMessages((prev) => [
         ...prev, { sender: "bot", text, error: true, includeInHistory: false },
@@ -287,7 +296,8 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
         <div ref={windowRef} className="chatbot-window" role="dialog" aria-labelledby="rai-title"
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
-            if (recording || reading) voice.stop();
+            if (continuous && !paused) voice.pause();
+            else if (recording || reading) voice.stop();
             else closeChat();
           }}>
           <div className="chatbot-header">
@@ -361,7 +371,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                   <button
                     key={suggestion}
                     type="button"
-                    disabled={recording}
+                    disabled={dictating}
                     onClick={() => sendMessage(suggestion)}
                   >
                     {suggestion}
@@ -385,7 +395,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
           </div>
 
           <div className="rai-voice-bar">
-            {voice.canRead && (
+            {!continuous && voice.canRead && (
               <button type="button" className="rai-voice-toggle" aria-pressed={voice.enabled}
                 aria-label="Ler novas respostas em voz alta" disabled={recording}
                 title={voice.voiceName || "Voz em português do navegador"}
@@ -394,10 +404,32 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                 {voice.enabled ? "Voz ligada" : "Voz desligada"}
               </button>
             )}
+            {!continuous && voice.canRead && voice.canListen && !reading && !recording && (
+              <button type="button" className="rai-voice-toggle rai-start" disabled={isLoading}
+                title="Envia a fala automaticamente e volta a ouvir após cada resposta"
+                onClick={() => { setReply({ voice: true }); voice.resume(); }}>
+                <AudioLines size={16} aria-hidden="true" /> Iniciar conversa por voz
+              </button>
+            )}
+            {continuous && (
+              <button type="button" className="rai-voice-toggle" disabled={paused && isLoading}
+                onClick={() => paused ? voice.resume() : voice.pause()}>
+                {paused ? "Retomar" : "Pausar"}
+              </button>
+            )}
             <span role="status" aria-live="polite" className="rai-voice-status">
-              {voice.notice || (!voice.canListen ? "Para ditar, use o teclado do dispositivo." :
+              {continuous ? (
+                paused ? "Conversa pausada. " + voice.notice :
+                isLoading ? "Pensando…" :
+                phase === "speaking" ? "Respondendo…" :
+                phase === "listening" ? "Ouvindo você…" : "Aguardando…"
+              ) : voice.notice || (!voice.canListen ? "Para ditar, use o teclado do dispositivo." :
                 !voice.canRead ? "Leitura disponível pelo leitor de tela." : "")}
             </span>
+            {continuous && (
+              <button type="button" className="rai-stop" aria-label="Encerrar conversa por voz"
+                onClick={() => voice.end("Microfone desativado.")}>Encerrar</button>
+            )}
             {reading && (
               <button className="rai-stop" type="button" aria-label="Interromper fala"
                 onClick={() => voice.stop()}>
@@ -416,11 +448,12 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
               aria-label="Mensagem para rAI"
               className="chatbot-input"
               type="text"
-              value={recording && voice.preview ? [message, voice.preview].filter(Boolean).join(" ") : message}
-              readOnly={recording}
+              value={dictating && voice.preview ? [message, voice.preview].filter(Boolean).join(" ") : message}
+              readOnly={dictating}
               maxLength={4000}
               onChange={(e) => {
-                if (!reading) {
+                if (continuous && !paused) voice.pause();
+                else if (!reading) {
                   voice.stop();
                   setReply(null);
                 }
@@ -429,12 +462,12 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
               placeholder={
                 isLoading
                   ? "Aguarde a resposta..."
-                  : recording ? "Ouvindo…" : "Sua mensagem…"
+                  : recording ? voice.preview || "Ouvindo…" : "Sua mensagem…"
               }
               disabled={isLoading}
             />
 
-            {voice.canListen && (
+            {!continuous && voice.canListen && (
               <button type="button" className="rai-mic" aria-pressed={recording}
                 aria-label={recording ? "Cancelar ditado" : "Ditar mensagem"}
                 title={recording ? "Cancelar ditado" : "Ditar em português e revisar antes do envio"}
@@ -452,7 +485,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
             <button
               className="chatbot-send"
               type="submit"
-              disabled={recording || isLoading || !message.trim()}
+              disabled={dictating || isLoading || !message.trim()}
               aria-label="Enviar mensagem"
             >
               {isLoading ? "•••" : "➤"}

@@ -37,3 +37,16 @@ class ChatRoutes(unittest.TestCase):
         turns = main.build_history(request)
         self.assertEqual([turn.role for turn in turns], ["user", "model", "user"])
         self.assertEqual([turn.parts[0].text for turn in turns], ["Olá", "Oi", request.message])
+
+    def test_voice_mode_keeps_tools_and_history(self):
+        with patch.object(main, "GEMINI_API_KEY", "test"), \
+             patch.object(main, "get_client"), patch.object(main, "get_github_projects", return_value=[]), \
+             patch.object(main, "respond", return_value=("Aqui está.", [{"download": "cv"}])) as respond:
+            payload = {"message": "E o currículo?", "history": [
+                {"role": "user", "content": "Experiência?"}, {"role": "assistant", "content": "Suporte."}]}
+            for voice in (True, False):
+                response = self.client.post("/api/chat", json={**payload, "voice_mode": voice})
+                self.assertEqual(response.json()["actions"], [{"download": "cv"}])
+                turns, prompt = respond.call_args.args[2:4]
+                self.assertEqual("Conversa por voz" in prompt, voice)
+                self.assertEqual([turn.role for turn in turns], ["user", "model", "user"])
