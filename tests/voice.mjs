@@ -39,6 +39,11 @@ test("Prioriza voz brasileira natural e evita abrir o microfone com áudio ativo
     { name: "Francisca Natural", lang: "pt-BR" },
   ];
   assert.equal(selectVoice(voices), voices[2]);
+  const adult = { name: "Microsoft Antonia", lang: "pt-BR" };
+  assert.equal(selectVoice([
+    { name: "Francisca Infantil Natural", lang: "pt-BR", default: true },
+    { name: "Daniel Natural", lang: "pt-BR" }, adult,
+  ]), adult);
   assert.equal(selectVoice([]), undefined);
   const engine = webSpeech({ speechSynthesis: { speaking: true } });
   let warning;

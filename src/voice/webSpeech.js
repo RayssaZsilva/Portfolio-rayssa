@@ -13,12 +13,13 @@ const speechErrors = {
 export function selectVoice(voices) {
   const score = voice => {
     const tag = voice.lang.replace("_", "-").toLowerCase();
-    if (!/^pt(-|$)/.test(tag)) return -1;
-    const female = /francisca|luciana|maria|fernanda|vitória|vitoria|camila|thalita|hel(o|ô)isa|let[ií]cia|female/i.test(voice.name);
-    const natural = /natural|neural|premium|enhanced/i.test(voice.name);
-    return (tag === "pt-br" ? 10 : 0) + (female ? 4 : 0) + (natural ? 2 : 0) + Number(!!voice.default);
+    const female = /francisca|luciana|antonia|antônia|brenda|giovanna|yara|isabela|elo[ií]sa|raquel|leila|juliana|v[oó]z feminina|maria|fernanda|vitória|vitoria|camila|thalita|hel(o|ô)isa|let[ií]cia|female/i.test(voice.name);
+    const natural = /natural|neural|premium|enhanced|aprimorada/i.test(voice.name);
+    const child = /child|kids?|infantil|criança/i.test(voice.name);
+    return (tag === "pt-br" ? 20 : 0) + (female ? 4 : 0) + (natural ? 2 : 0)
+      + Number(!!voice.default) - (child ? 8 : 0);
   };
-  return voices.filter(v => score(v) >= 0).sort((a, b) => score(b) - score(a))[0];
+  return voices.filter(v => /^pt(?:[-_]|$)/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0];
 }
 
 export function webSpeech(browser = window) {
@@ -66,8 +67,9 @@ export function webSpeech(browser = window) {
       current = audio;
       audio.lang = voice?.lang || language;
       if (voice) audio.voice = voice;
-      audio.rate = 0.98;
-      audio.pitch = 1.04;
+      audio.rate = 0.95;
+      audio.pitch = 1.3;
+      audio.volume = 0.85;
       audio.onstart = audio.onresume = () => start(phrase);
       audio.onboundary = e => boundary(e.charIndex);
       audio.onpause = pause;

@@ -60,6 +60,7 @@ with sync_playwright() as p:
     assert "play" not in page.evaluate("events")
     click("Ouvir resposta")
     assert page.evaluate("audio.text") == "MedBox organiza doses."
+    assert page.evaluate("[audio.pitch, audio.rate, audio.volume]") == [1.3, 0.95, 0.85]
     assert page.evaluate("audio.voice.name") == "Francisca Natural"
     page.evaluate("audio.onstart();audio.onboundary({charIndex:4})")
     state("speaking")

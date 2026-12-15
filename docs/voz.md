@@ -13,7 +13,7 @@ O adaptador Web Speech usa reconhecimento em português brasileiro em contexto s
 
 O portfólio não grava arquivos de áudio nem os envia ao backend. O navegador ou sistema pode processar áudio e texto nos servidores do próprio fornecedor. A mensagem revisada segue pelo fluxo existente do Gemini após o envio. Nenhum serviço pago adicional foi integrado.
 
-A seleção prioriza pt-BR, nomes associados a vozes femininas e indicações de qualidade natural. Depois tenta outras vozes em português ou solicita pt-BR ao motor padrão. Passe o cursor sobre o controle de voz para consultar o nome quando disponível. Instalar vozes em português do Brasil no sistema e reabrir o navegador pode ampliar as opções. A API não garante gênero, idade, timbre ou naturalidade. O Chromium da validação em nuvem expôs as APIs, mas não enumerou vozes. É preciso avaliar a voz e o microfone no dispositivo real.
+Cada trecho usa pitch 1.3, rate 0.95 e volume 0.85. O motor pode limitar ou ignorar os ajustes. A seleção dá menos prioridade a vozes identificadas como infantis e prioriza pt-BR, nomes associados a vozes femininas e indicações de qualidade natural. Depois tenta outras vozes em português ou solicita pt-BR ao motor padrão. Passe o cursor sobre o controle de voz para consultar o nome quando disponível. Instalar vozes em português do Brasil no sistema e reabrir o navegador pode ampliar as opções. A API não garante gênero, idade, timbre ou naturalidade. O Chromium da validação em nuvem expôs as APIs, mas não enumerou vozes. É preciso avaliar a voz e o microfone no dispositivo real.
 
 ## Implementação e testes
 
