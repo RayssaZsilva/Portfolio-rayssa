@@ -22,6 +22,7 @@ with sync_playwright() as engine:
     box.press('Enter')
     page.get_by_text('A resposta demorou demais.',exact=False).wait_for(timeout=41000)
     assert box.is_enabled() and box.input_value()=='Quero conhecer os projetos'
+    assert page.locator(".chatbot-message.user").count()==1
     assert pending[0].request.post_data_json['history']==[]
     assert page.locator('.chatbot-typing').count()==0
     print('Deadline',round(monotonic()-start,1),'seconds; input restored')

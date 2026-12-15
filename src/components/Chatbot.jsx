@@ -11,7 +11,10 @@ const errors = new Map([
   ["missing_configuration", "A inteligência artificial ainda não foi configurada neste ambiente."],
   ["provider_auth", "O serviço de IA recusou a autenticação."],
   ["model_unavailable", "O modelo de IA está indisponível neste ambiente."],
-  ["provider_request", "O modelo de IA não aceitou a solicitação."],
+  ["provider_request", "A IA recusou a pergunta antes de consultar as ferramentas."],
+  ["tool_result_rejected", "A IA recusou o resultado da consulta ao portfólio."],
+  ["unsupported_tools", "O modelo configurado não aceita as ferramentas do portfólio."],
+  ["provider_location", "A IA está indisponível na região do servidor."],
   ["rate_limit", "O limite de consultas foi atingido. Tente novamente mais tarde."],
   ["timeout", "A resposta demorou demais. Tente novamente."],
   ["invalid_response", "A resposta da IA não pôde ser processada."],
@@ -53,7 +56,11 @@ function loadMessages() {
       )
       .slice(-MAX_HISTORY)
       .map(({ sender, text, actions }) => ({ sender, text, actions }));
-    return [WELCOME, ...valid];
+    // Discard orphaned turns left in storage by older versions.
+    const complete = valid.filter((item, i) => item.sender === "user"
+      ? valid[i + 1]?.sender === "bot"
+      : valid[i - 1]?.sender === "user");
+    return [WELCOME, ...complete];
   } catch {
     return [WELCOME];
   }
@@ -187,7 +194,11 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
     setMessage("");
     // Only complete exchanges should be included in future Gemini requests.
     const outgoing = { sender: "user", text: userMessage, includeInHistory: false };
-    setMessages((prev) => [...prev, outgoing]);
+    setMessages((prev) => {
+      const retry = prev.at(-1)?.error && prev.at(-2)?.sender === "user"
+        && prev.at(-2).text === userMessage;
+      return [...(retry ? prev.slice(0, -2) : prev), outgoing];
+    });
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), CHAT_TIMEOUT);
     let status = 0;

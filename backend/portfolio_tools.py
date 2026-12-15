@@ -1,7 +1,7 @@
 """Read-only portfolio tools. Model output never supplies URLs or executable code."""
 import json
 from pathlib import Path
-from google.genai import types
+from google.genai import types, errors
 
 PROJECTS = json.loads((Path(__file__).parent / "knowledge/projects.json").read_text())
 TITLES = [p["titulo"] for p in PROJECTS]
@@ -39,7 +39,14 @@ def execute(name, args):
             "HTML", "Python", "CSS", "JavaScript", "React", "Next.js", "Tailwind",
             "TypeScript", "PHP", "SQL", "Django", "Git", "GitHub",
         ]}
-    return {"section": args["secao"]}, {"secao": args["secao"]}
+    section = args["secao"]
+    result = {"secao": section}
+    if section == "projetos":
+        result["projetos"] = [
+            {field: project[field] for field in ("titulo", "descricao", "tecnologias")}
+            for project in PROJECTS
+        ]
+    return {"section": section}, result
 
 
 def respond(client, model, contents, instructions):
@@ -51,16 +58,21 @@ def respond(client, model, contents, instructions):
     Responda naturalmente em português usando os resultados. A interface mostra os
     cartões e botões. Não invente links, não diga que o download ou a navegação já ocorreu.
     """
-    def generate(messages, tools=None):
+    tools = [types.Tool(function_declarations=DECLARATIONS)]
+
+    def generate(messages, *, final=False):
         return client.models.generate_content(
             model=model, contents=messages,
             config=types.GenerateContentConfig(
                 system_instruction=instructions, max_output_tokens=700, tools=tools,
+                tool_config=types.ToolConfig(
+                    function_calling_config=types.FunctionCallingConfig(mode="NONE")
+                ) if final else None,
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
             ),
         )
 
-    reply = generate(contents, [types.Tool(function_declarations=DECLARATIONS)])
+    reply = generate(contents)
     actions = []
     calls = reply.function_calls or []
     if len(calls) > 4:
@@ -75,6 +87,13 @@ def respond(client, model, contents, instructions):
                 id=call.id, name=call.name, response={"result": result},
             )))
         # Preserve Gemini's original parts, including any thought signatures.
-        reply = generate([*contents, reply.candidates[0].content,
-                          types.Content(role="tool", parts=results)])
+        # Mirror the SDK's user/model/user sequence. Keep the declarations in
+        # scope, but disable further calls when generating the final answer.
+        follow_up = [*contents, reply.candidates[0].content,
+                     types.Content(role="user", parts=results)]
+        try:
+            reply = generate(follow_up, final=True)
+        except errors.APIError as error:
+            error.tool_result_step = True
+            raise
     return (reply.text or "").strip(), actions

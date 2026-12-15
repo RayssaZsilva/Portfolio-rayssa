@@ -26,3 +26,14 @@ class ChatRoutes(unittest.TestCase):
         for payload, status in [({"message": " "}, 400), ({"message": "a" * 4001}, 422),
                                 ({"message": "Olá", "history": [{"role": "invalid"}]}, 422)]:
             self.assertEqual(self.client.post("/api/chat", json=payload).status_code, status)
+
+    def test_orphaned_questions_are_not_replayed(self):
+        request = main.ChatRequest(message="Quais projetos ela desenvolveu?", history=[
+            {"role": "model", "content": "Resposta antiga"},
+            {"role": "user", "content": "Olá"},
+            {"role": "assistant", "content": "Oi"},
+            {"role": "user", "content": "Quais projetos ela desenvolveu?"},
+        ])
+        turns = main.build_history(request)
+        self.assertEqual([turn.role for turn in turns], ["user", "model", "user"])
+        self.assertEqual([turn.parts[0].text for turn in turns], ["Olá", "Oi", request.message])

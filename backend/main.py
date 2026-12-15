@@ -391,37 +391,25 @@ def get_knowledge_context():
 # ==========================================
 
 def build_history(request: ChatRequest):
+    # Older clients persisted unanswered questions on failure. Gemini expects
+    # complete user/model pairs before the current user turn.
     contents = []
-
-    for item in request.history[-10:]:
-        role = (
-            "user"
-            if item.role == "user"
-            else "model"
-        )
-
-        contents.append(
-            types.Content(
-                role=role,
-                parts=[
-                    types.Part.from_text(
-                        text=item.content
-                    )
-                ]
-            )
-        )
-
-    contents.append(
-        types.Content(
-            role="user",
-            parts=[
-                types.Part.from_text(
-                    text=request.message.strip()
-                )
-            ]
-        )
-    )
-
+    pending = None
+    for item in request.history:
+        if not item.content.strip():
+            continue
+        if item.role == "user":
+            pending = item.content
+        elif pending is not None:
+            contents.extend([
+                types.Content(role="user", parts=[types.Part.from_text(text=pending)]),
+                types.Content(role="model", parts=[types.Part.from_text(text=item.content)]),
+            ])
+            pending = None
+    contents = contents[-10:]
+    contents.append(types.Content(
+        role="user", parts=[types.Part.from_text(text=request.message.strip())]
+    ))
     return contents
 
 
@@ -468,7 +456,10 @@ def chat(request: ChatRequest):
         )
         answer, actions = respond(get_client(), GEMINI_MODEL, build_history(request), instructions)
     except errors.APIError as error:
-        if error.code in (401, 403) or "API_KEY_INVALID" in str(error):
+        reason = str(error).lower()
+        if error.code in (401, 403) or any(marker in reason for marker in (
+            "api_key_invalid", "api key not valid", "api_key_expired", "api key expired",
+        )):
             raise failure(502, "provider_auth") from None
         if error.code == 404:
             raise failure(502, "model_unavailable") from None
@@ -477,6 +468,12 @@ def chat(request: ChatRequest):
         if error.code in (408, 504):
             raise failure(504, "timeout") from None
         if error.code == 400:
+            if "user location" in reason:
+                raise failure(502, "provider_location") from None
+            if "not supported" in reason and ("function" in reason or "tool" in reason):
+                raise failure(502, "unsupported_tools") from None
+            if getattr(error, "tool_result_step", False):
+                raise failure(502, "tool_result_rejected") from None
             raise failure(502, "provider_request") from None
         raise failure(503, "provider_unavailable") from None
     except (TimeoutError, httpx.TimeoutException):

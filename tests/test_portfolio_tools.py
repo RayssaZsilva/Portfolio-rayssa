@@ -33,7 +33,29 @@ class PortfolioTools(unittest.TestCase):
                                    {"download": "cv"}, {"section": "contato"}])
         results = generate.call_args.kwargs["contents"][-1].parts
         self.assertIn("React", results[0].function_response.response["result"]["tecnologias"])
-        self.assertIsNone(generate.call_args.kwargs["config"].tools)
+        config = generate.call_args.kwargs["config"]
+        self.assertEqual(config.tools, generate.call_args_list[0].kwargs["config"].tools)
+        self.assertEqual(config.tool_config.function_calling_config.mode, "NONE")
+        self.assertEqual(generate.call_args.kwargs["contents"][-1].role, "user")
+
+    def test_project_question(self):
+        client = Mock()
+        generate = client.models.generate_content
+        question = types.Content(role="user", parts=[
+            types.Part.from_text(text="Quais projetos ela desenvolveu?")])
+        call = types.Part.from_function_call(name="mostrar_secao", args={"secao": "projetos"})
+        call.function_call.id = "call-1"
+        call.thought_signature = b"signature"
+        generate.side_effect = [response(call), response(types.Part.from_text(text="Achô"))]
+        _, actions = respond(client, "mock", [question], "")
+        self.assertEqual(actions, [{"section": "projetos"}])
+        turns = generate.call_args.kwargs["contents"]
+        self.assertEqual([t.role for t in turns], ["user", "model", "user"])
+        self.assertEqual(turns[1].parts[0].thought_signature, b"signature")
+        result = turns[2].parts[0].function_response
+        self.assertEqual(result.id, "call-1")
+        self.assertEqual([p["titulo"] for p in result.response["result"]["projetos"]],
+                         ["rAI", "Achô", "TopUm", "Izipis"])
 
     def test_invalid_parameters(self):
         for name, args in [("executar", {}), ("mostrar_secao", {"secao": "//outro"}),
