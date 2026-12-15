@@ -220,7 +220,7 @@ export function RaiaAvatar(props: Props) {
         dpr={state.quality ? [1, 1.5] : 1}
         camera={{ position: [0, 0, 17], fov: 26 }}
         gl={{ antialias: true, toneMapping: T.NoToneMapping }}
-        style={{ touchAction: props.compact ? "none" : "pan-y", cursor: "grab" }}
+        style={{ touchAction: props.compact ? "none" : "pan-y", cursor: props.compact ? "grab" : "pointer" }}
       >
         <FramePacer active={props.active ?? true} onReady={props.onReady} />
         <Scene {...props} inside={inside} />

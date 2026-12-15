@@ -1,5 +1,5 @@
 import "./index.css";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createRaia } from "./raia/controllers";
 import { MotionConfig } from "framer-motion";
 import RaiaChat from "./components/RaiaChat"
@@ -17,6 +17,8 @@ import CustomCursor from "./components/CustomCursor";
 function App() {
   const [raia] = useState(createRaia);
   const [open, setOpen] = useState(false);
+  const [avatarVisible, setAvatarVisible] = useState(false);
+  const avatarRef = useRef(null);
   const [dock, setDock] = useState(null);
   return (
     <MotionConfig reducedMotion="user"><div className="app">
@@ -26,8 +28,8 @@ function App() {
       <Navbar />
 
       <main>
-        <Hero raia={raia} dock={dock} openChat={() => setOpen(true)} />
-        <RaiaChat raia={raia} isOpen={open} setIsOpen={setOpen} setDock={setDock} />
+        <Hero avatarRef={avatarRef} onVisibility={setAvatarVisible} raia={raia} dock={dock} openChat={() => setOpen(true)} />
+        <RaiaChat avatarRef={avatarRef} avatarVisible={avatarVisible} raia={raia} isOpen={open} setIsOpen={setOpen} setDock={setDock} />
         <About />
         <Skills />
         <Projects />

@@ -1393,26 +1393,35 @@ section[id] { scroll-margin-top: 100px; }
 .raia-scene, .raia-stage { width: 100%; height: 100%; }
 .raia-hello {
   position: absolute;
-  top: 0;
+  top: 1%;
   left: 50%;
-  transform: translate(-50%, -80%);
+  transform: translateX(-50%);
   z-index: 6;
   width: max-content;
-  max-width: min(245px, 104%);
-  padding: 10px 15px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 9px 15px;
   color: #faf5ff;
-  background: #211534f5;
-  border: 1px solid #bb86fc88;
-  border-radius: 18px 18px 18px 4px;
+  background: linear-gradient(120deg, #532582eb, #28113ee6);
+  border: 1px solid #c6a3ff8c;
+  border-radius: 20px 20px 20px 5px;
+  box-shadow: 0 3px 18px #a855f738;
+  font-weight: 500;
+  font-family: inherit;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.35;
+  text-wrap: balance;
   text-align: center;
-  pointer-events: none;
-  animation: raia-greet 6s ease both;
+  animation: raia-greet 3.6s ease-in-out infinite;
+}
+.raia-hello, .raia-stage[role="button"], .avatar3d canvas { cursor: pointer; }
+.raia-hello:hover { border-color: #ead6ff; }
+.raia-hello:focus-visible, .raia-stage:focus-visible {
+  outline: 3px solid #e1cdff;
+  outline-offset: 3px;
 }
 @keyframes raia-greet {
-  0%, 100% { opacity: 0; }
-  8%, 84% { opacity: 1; }
+  50% { border-color: #dab6ffca; box-shadow: 0 4px 22px #a855f766; }
 }
 @media (prefers-reduced-motion: reduce) {
   .raia-hello { animation: none; }
@@ -1426,5 +1435,6 @@ section[id] { scroll-margin-top: 100px; }
   font: inherit;
 }
 @media (max-width: 950px) {
-  .raia-hello { font-size: 12px; padding: 6px 8px; transform: translate(-50%, -42%); }
+  .raia-hello { top: -30px; font-size: 12px; padding: 5px 7px; }
+  .hero-right { padding-top: 30px; }
 }

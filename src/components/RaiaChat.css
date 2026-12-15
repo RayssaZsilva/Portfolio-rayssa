@@ -53,8 +53,18 @@
     0 8px 30px rgba(0, 0, 0, 0.35);
 
   transition:
+    visibility 0s,
+    opacity 0.2s ease,
     transform 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.chatbot-button[aria-hidden="true"] {
+  visibility: hidden;
+  transition-delay: .2s, 0s, 0s, 0s;
+  opacity: 0;
+  transform: scale(.84);
+  pointer-events: none;
 }
 
 .chatbot-button:hover {

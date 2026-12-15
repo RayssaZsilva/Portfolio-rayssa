@@ -15,7 +15,7 @@ with sync_playwright() as engine:
     page.goto(os.getenv("BASE_URL", "http://localhost:5174"), wait_until="domcontentloaded")
     page.locator(".avatar3d canvas").scroll_into_view_if_needed()
     page.wait_for_selector(".raia-hello", state="attached")
-    assert page.locator(".raia-hello").text_content() == "Olá! Eu sou a raIA, como posso ajudar?"
+    assert page.locator(".raia-hello").text_content() == "Oi! Sou a raIA. Vamos conversar?"
     assert page.locator(".calendar-card-time").text_content().count(":") == 1
     assert page.locator(".calendar-card-date").text_content().strip()
     page.evaluate("""() => {
@@ -24,7 +24,7 @@ with sync_playwright() as engine:
       const stage = document.querySelector('.raia-stage');
       new MutationObserver(() => states.push(stage.dataset.state)).observe(stage,{attributes:true});
     }""")
-    page.locator(".raia-hello").wait_for(state="detached")
+    page.locator('.chatbot-button[aria-hidden="true"]').wait_for(state="attached")
     print("PASS greeting, date and clock", flush=True)
     page.locator(".avatar3d canvas").click()
     page.locator(".raia-dock canvas").wait_for()

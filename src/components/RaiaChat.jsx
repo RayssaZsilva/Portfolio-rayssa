@@ -79,7 +79,7 @@ function loadMessages() {
   }
 }
 
-export default function RaiaChat({ raia, isOpen, setIsOpen, setDock }) {
+export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisible, avatarRef }) {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const voice = useRaiaVoice(raia, setMessage, {
@@ -121,24 +121,27 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock }) {
     const launcher = launcherRef.current;
     const calendar = document.querySelector(".calendar-card");
     if (!launcher || !calendar) return;
-    const position = () => {
-      const box = calendar.getBoundingClientRect();
-      const edge = window.innerHeight - 18;
-      const overlap = box.right > launcher.offsetLeft && box.bottom > edge - launcher.offsetHeight
-        && box.top < edge;
-      launcher.style.translate = overlap ? `0 ${box.top - edge - 8}px` : "";
-    };
-    const observer = new ResizeObserver(position);
-    observer.observe(calendar);
-    window.addEventListener("scroll", position, { passive: true });
-    window.addEventListener("resize", position);
-    position();
+    // When WebGL is unavailable or loading, keep the launcher clear of the calendar.
+    if (avatarVisible) return;
+    let observer;
+    function watchCorner() {
+      observer?.disconnect();
+      const top = Math.max(0, window.innerHeight - 96);
+      const left = Math.max(0, window.innerWidth - 96);
+      observer = new IntersectionObserver(([entry]) => {
+        launcher.style.translate = entry.isIntersecting
+          ? `0 -${Math.ceil(entry.boundingClientRect.height) + 96}px` : "";
+      }, { rootMargin: `-${top}px 0px 0px -${left}px` });
+      observer.observe(calendar);
+    }
+    watchCorner();
+    window.addEventListener("resize", watchCorner);
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", position);
-      window.removeEventListener("resize", position);
+      launcher.style.translate = "";
+      window.removeEventListener("resize", watchCorner);
     };
-  }, [isOpen]);
+  }, [isOpen, avatarVisible]);
 
   const [reply, setReply] = useState(null);
   useEffect(() => {
@@ -179,7 +182,10 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock }) {
     raia.transition("farewell");
     setReply(null);
     setIsOpen(false);
-    requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      const target = avatarVisible ? avatarRef.current : launcherRef.current;
+      target?.focus({ preventScroll: true });
+    });
   };
 
   useEffect(() => {
@@ -292,6 +298,9 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock }) {
           ref={launcherRef}
           aria-haspopup="dialog"
           className="chatbot-button"
+          inert={avatarVisible}
+          aria-hidden={avatarVisible}
+          tabIndex={avatarVisible ? -1 : 0}
           onClick={() => setIsOpen(true)}
           aria-label="Abrir chat"
         >

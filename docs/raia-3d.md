@@ -2,7 +2,7 @@
 
 O módulo procedural fica em `src/raia`. O ZIP de referência identifica a demonstração como v1.3. A integração preserva os arquivos originais de malha, materiais, expressões, animações e controle. Em `RaiaAvatar.tsx`, a integração trata o primeiro quadro, a atualização da cena visível e os gestos de toque.
 
-`App.jsx` cria um controlador por montagem. `RaiaAvatar3D.jsx` move a mesma cena entre a apresentação e o cabeçalho do chat. O balão aparece por seis segundos após o primeiro quadro pronto. O navegador suspende a animação fora da área visível. Em celulares com até quatro núcleos lógicos ou até 4 GB de memória informada pelo navegador, o modo econômico original usa resolução 1x e desliga o Bloom.
+`App.jsx` cria um controlador por montagem. `RaiaAvatar3D.jsx` move a mesma cena entre a apresentação e o cabeçalho do chat. Após o primeiro quadro, o balão permanece clicável enquanto a personagem estiver na página inicial. O IntersectionObserver observa o espaço da personagem e desconta a barra de navegação. Com pelo menos 32% da área visível, a raIA assume o acesso ao chat. Abaixo de 15%, o botão flutuante volta. Entre os limites, o estado anterior permanece. Sem WebGL, o botão continua disponível. O navegador suspende a animação fora da área visível. Em celulares com até quatro núcleos lógicos ou até 4 GB de memória informada pelo navegador, o modo econômico original usa resolução 1x e desliga o Bloom.
 
 ## Ferramentas
 
@@ -34,6 +34,7 @@ Com um servidor local em execução, ajuste BASE_URL para sua porta. Os testes d
 ```sh
 export BASE_URL=http://127.0.0.1:5175
 python tests/raia_integration.py
+python tests/raia_access.py
 python tests/chat_viewport.py
 python tests/responsive.py
 python tests/full_width.py

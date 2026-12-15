@@ -9,13 +9,12 @@ function supportsWebGL() {
 }
 const available = supportsWebGL();
 
-export default function RaiaAvatar3D({ raia, dock, openChat }) {
+export default function RaiaAvatar3D({ raia, dock, openChat, onVisibility, avatarRef }) {
   const home = useRef(null);
   const tap = useRef(null);
   const [host] = useState(() => Object.assign(document.createElement("div"), { className: "raia-scene" }));
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [greeted, setGreeted] = useState(false);
   const { state } = useSyncExternalStore(raia.subscribe, raia.get);
 
   // Move the same WebGL canvas between the hero and chat without rebuilding the model.
@@ -38,26 +37,39 @@ export default function RaiaAvatar3D({ raia, dock, openChat }) {
     };
   }, [host, raia]);
 
+  // Observe the fixed home slot, never the canvas moved into the dialog.
   useEffect(() => {
-    if (!ready || greeted) return;
-    const timer = setTimeout(() => setGreeted(true), dock ? 0 : 6000);
-    return () => clearTimeout(timer);
-  }, [ready, dock, greeted]);
+    if (!ready) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const { intersectionRatio } of entries) {
+        if (intersectionRatio >= 0.32) onVisibility(true);
+        else if (intersectionRatio <= 0.15) onVisibility(false);
+      }
+    }, { rootMargin: "-76px 0px 0px", threshold: [0, 0.15, 0.32] });
+    observer.observe(home.current);
+    return () => observer.disconnect();
+  }, [ready, onVisibility]);
 
+  const interactive = available && !dock;
   return (
-    <div className="avatar3d" ref={home} role={available && !dock ? "button" : undefined} tabIndex={dock || !available ? -1 : 0}
-      aria-label="Conversar com a raIA. Arraste para girar"
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openChat();
-        }
-      }}>
-      {ready && !greeted && !dock && (
-        <span className="raia-hello" role="status">Olá! Eu sou a raIA, como posso ajudar?</span>
+    <div className="avatar3d" ref={home}>
+      {ready && !dock && (
+        <button type="button" className="raia-hello" aria-haspopup="dialog" onClick={openChat}>
+          Oi! Sou a raIA. Vamos conversar?
+        </button>
       )}
       {createPortal(
-        <div className="raia-stage" data-state={state}
+        <div className="raia-stage" data-state={state} ref={avatarRef}
+          role={interactive ? "button" : undefined}
+          tabIndex={interactive ? 0 : undefined}
+          aria-haspopup={interactive ? "dialog" : undefined}
+          aria-label={interactive ? "Conversar com a raIA. Arraste para girar" : undefined}
+          onKeyDown={event => {
+            if (interactive && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              openChat();
+            }
+          }}
           onPointerDownCapture={e => {
             tap.current = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null;
           }}
@@ -67,9 +79,9 @@ export default function RaiaAvatar3D({ raia, dock, openChat }) {
               tap.current = null;
           }}
           onPointerCancelCapture={() => { tap.current = null; }}
-          onClick={() => {
+          onClick={event => {
             // Include gaps between meshes in the touch target, but never a drag.
-            if (tap.current && !dock) openChat();
+            if (interactive && (tap.current || event.detail === 0)) openChat();
             tap.current = null;
           }}>
           {!available ? (
@@ -77,7 +89,7 @@ export default function RaiaAvatar3D({ raia, dock, openChat }) {
               {dock ? "raIA" : "Conversar com a raIA · 3D indisponível"}
             </button>
           ) : <RaiaAvatar api={raia} active={visible || !!dock} compact={!!dock}
-            onReady={() => setReady(true)} onClick={openChat} />}
+            onReady={() => setReady(true)} />}
         </div>, host)}
     </div>
   );
