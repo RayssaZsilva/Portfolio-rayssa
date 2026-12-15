@@ -813,3 +813,29 @@
   .chatbot-form { padding: 8px; }
   .chatbot-messages { padding: 12px; }
 }
+
+.rai-dock {
+  width: clamp(78px, 26vw, 126px);
+  height: clamp(68px, calc(var(--chat-visible-height, 100dvh) * .2), 160px);
+  flex: none;
+}
+.chatbot-window .chatbot-header { padding-block: 4px; }
+.chatbot-window .rai-action {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 9px 13px;
+  border-radius: 16px;
+  border: 1px solid #bd8cff88;
+  background: #7433ac55;
+  color: #faf5ff;
+  font-size: 14px;
+  text-decoration: none;
+}
+.rai-action:hover { background: #7835bb; }
+.rai-result { margin-top: 10px; }
+@media (max-width: 420px) {
+  .chatbot-title p { display: none; }
+  .chatbot-title { gap: 3px; }
+  .chatbot-header h2 { font-size: 14px; }
+}

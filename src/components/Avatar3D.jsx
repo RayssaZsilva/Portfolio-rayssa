@@ -1,121 +1,84 @@
-import { Canvas, useFrame } from "@react-three/fiber";
-import {
-  Float,
-  Environment,
-  ContactShadows,
-  Sparkles,
-  useGLTF,
-} from "@react-three/drei";
-import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Avatar } from "../rai/Avatar";
 
-function Bunny() {
-  const model = useGLTF("/models/cute_rabbit.glb");
-  const group = useRef();
-
-  useFrame((state) => {
-    if (!group.current) return;
-
-    const rotacaoBase = 0;
-
-    const rotacaoY = rotacaoBase + state.pointer.x * 0.25;
-    const rotacaoX = -state.pointer.y * 0.08;
-
-    group.current.rotation.y +=
-      (rotacaoY - group.current.rotation.y) * 0.05;
-
-    group.current.rotation.x +=
-      (rotacaoX - group.current.rotation.x) * 0.05;
-  });
-
-  return (
-    <group
-      ref={group}
-      rotation={[0, 0, 0]}
-      position={[-0.28, 0.7, 0]}
-      scale={2.4}
-    >
-      <primitive object={model.scene} />
-    </group>
-  );
+function supportsWebGL() {
+  const context = document.createElement("canvas").getContext("webgl2");
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return !!context;
 }
+const available = supportsWebGL();
 
-export default function Avatar3D() {
-  const reducedMotion = useReducedMotion();
-  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 950px)").matches);
+export default function Avatar3D({ rai, dock, openChat }) {
+  const home = useRef(null);
+  const tap = useRef(null);
+  const [host] = useState(() => Object.assign(document.createElement("div"), { className: "rai-scene" }));
+  const [ready, setReady] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [greeted, setGreeted] = useState(false);
+  const { state } = useSyncExternalStore(rai.subscribe, rai.get);
+
+  // Move the same WebGL canvas between the hero and chat without rebuilding the model.
+  useLayoutEffect(() => {
+    (dock || home.current).append(host);
+    return () => host.remove();
+  }, [dock, host]);
+
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 950px)");
-    const resize = () => setMobile(query.matches);
-    query.addEventListener("change", resize);
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(host);
+    const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
+    const adapt = () => rai.quality(!(mobile.matches &&
+      (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4)));
+    adapt();
+    mobile.addEventListener("change", adapt);
     return () => {
-      query.removeEventListener("change", resize);
+      observer.disconnect();
+      mobile.removeEventListener("change", adapt);
     };
-  }, []);
+  }, [host, rai]);
+
+  useEffect(() => {
+    if (!ready || greeted) return;
+    const timer = setTimeout(() => setGreeted(true), dock ? 0 : 6000);
+    return () => clearTimeout(timer);
+  }, [ready, dock, greeted]);
+
   return (
-    <div className="avatar3d" role="img" aria-label="Coelho 3D interativo">
-      <Canvas
-        camera={{
-          position: [0, 0.35, 8],
-          fov: 48,
-        }}
-        dpr={mobile ? 1 : [1, 1.5]}
-        frameloop={reducedMotion ? "demand" : "always"}
-        style={{ touchAction: "pan-y" }}
-      >
-        <ambientLight intensity={1.5} />
-
-        <directionalLight
-          intensity={2}
-          position={[4, 5, 4]}
-        />
-
-        <pointLight
-          intensity={25}
-          position={[0, 2, 2]}
-          color="#a855f7"
-        />
-
-        <Environment preset="city" />
-
-        <Float
-          speed={reducedMotion ? 0 : 2}
-          rotationIntensity={reducedMotion ? 0 : 0.15}
-          floatIntensity={reducedMotion ? 0 : 0.35}
-        >
-          <Bunny />
-        </Float>
-
-        <mesh position={[-0.28, -1.60, 0]}>
-          <cylinderGeometry args={[1, 1, 0.12, 64]} />
-
-          <meshStandardMaterial
-            color="#c084fc"
-            emissive="#7c3aed"
-            emissiveIntensity={0.35}
-            metalness={0.2}
-            roughness={0.3}
-          />
-        </mesh>
-
-        <Sparkles
-          count={reducedMotion ? 0 : mobile ? 24 : 80}
-          size={2}
-          speed={0.3}
-          scale={5}
-          color="#d8b4fe"
-        />
-
-        <ContactShadows
-          position={[0, -2.10, 0]}
-          frames={mobile || reducedMotion ? 1 : Infinity}
-          resolution={mobile ? 128 : 512}
-          blur={2.5}
-          opacity={0.45}
-          scale={4}
-        />
-      </Canvas>
+    <div className="avatar3d" ref={home} role={available && !dock ? "button" : undefined} tabIndex={dock || !available ? -1 : 0}
+      aria-label="Conversar com a rAI. Arraste para girar"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openChat();
+        }
+      }}>
+      {ready && !greeted && !dock && (
+        <span className="rai-hello" role="status">Olá! Eu sou a rAI, como posso ajudar?</span>
+      )}
+      {createPortal(
+        <div className="rai-stage" data-state={state}
+          onPointerDownCapture={e => {
+            tap.current = e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null;
+          }}
+          onPointerMoveCapture={e => {
+            const start = tap.current;
+            if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5)
+              tap.current = null;
+          }}
+          onPointerCancelCapture={() => { tap.current = null; }}
+          onClick={() => {
+            // Include gaps between meshes in the touch target, but never a drag.
+            if (tap.current && !dock) openChat();
+            tap.current = null;
+          }}>
+          {!available ? (
+            <button className="rai-offline" onClick={openChat} type="button">
+              {dock ? "rAI" : "Conversar com a rAI · 3D indisponível"}
+            </button>
+          ) : <Avatar api={rai} active={visible || !!dock} compact={!!dock}
+            onReady={() => setReady(true)} onClick={openChat} />}
+        </div>, host)}
     </div>
   );
 }
-
-useGLTF.preload("/models/cute_rabbit.glb");

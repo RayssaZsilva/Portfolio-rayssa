@@ -14,6 +14,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+from portfolio_tools import respond
 from github_service import get_github_projects
 
 
@@ -461,17 +462,7 @@ def chat(request: ChatRequest):
         # Tentativas para falhas temporárias da API.
         for tentativa in range(3):
             try:
-                response = client.models.generate_content(
-                    model=GEMINI_MODEL,
-                    contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=instructions,
-                        max_output_tokens=700,
-                        temperature=0.5
-                    )
-                )
-
-                answer = (response.text or "").strip()
+                answer, actions = respond(client, GEMINI_MODEL, contents, instructions)
 
                 if not answer:
                     raise HTTPException(
@@ -480,7 +471,7 @@ def chat(request: ChatRequest):
                     )
 
                 return {
-                    "response": answer
+                    "response": answer, "actions": actions
                 }
 
             except HTTPException:
@@ -511,7 +502,7 @@ def chat(request: ChatRequest):
         raise
 
     except Exception:
-        logger.exception("Falha no Chat rAI")
+        logger.error("Falha no Chat rAI")
 
         raise HTTPException(
             status_code=500,

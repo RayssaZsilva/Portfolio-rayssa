@@ -1,10 +1,11 @@
+import { resume } from "../portfolio";
 import { motion } from "framer-motion";
 import { lazy, Suspense } from "react";
 const Avatar3D = lazy(() => import("./Avatar3D"));
 import CalendarioCard from "./CalendarioCard";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 
-export default function Hero() {
+export default function Hero(props) {
   return (
     <section className="hero container" id="home">
 
@@ -47,7 +48,7 @@ export default function Hero() {
           </a>
 
           <a
-            href="/Curriculo_Rayssa_Cardoso_Portfolio.pdf"
+            href={resume}
             className="secondary"
           >
             Download CV
@@ -88,7 +89,7 @@ export default function Hero() {
 
         <div className="hero-glow"></div>
 
-        <Suspense fallback={<div className="avatar3d" aria-label="Carregando coelho 3D" />}><Avatar3D /></Suspense>
+        <Suspense fallback={<div className="avatar3d" aria-label="Carregando rAI 3D" />}><Avatar3D {...props} /></Suspense>
 
         <div className="calendar-position">
           <CalendarioCard />

@@ -333,7 +333,7 @@ canvas {
 }
 
 /* =========================================================
-   HERO DIREITO / COELHO / CALENDÁRIO
+   HERO DIREITO / rAI / CALENDÁRIO
 ========================================================= */
 
 .hero-right {
@@ -354,7 +354,6 @@ canvas {
   left: -155px;
   z-index: 5;
   overflow: visible;
-  animation: floatRabbit 5s ease-in-out infinite;
 }
 
 .avatar3d canvas {
@@ -412,16 +411,6 @@ canvas {
   font-size: 35px;
 }
 
-@keyframes floatRabbit {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-18px);
-  }
-}
 
 /* =========================================================
    SOBRE
@@ -1153,7 +1142,7 @@ canvas {
     font-size: 18px;
   }
 
-  /* Coelho + calendário */
+  /* rAI + calendário */
   .hero-right {
     width: 100%;
     max-width: 380px;
@@ -1399,4 +1388,43 @@ section[id] { scroll-margin-top: 100px; }
   .about-card { display: grid; grid-template-columns: minmax(220px, 0.6fr) minmax(0, 1.4fr); column-gap: clamp(32px, 5vw, 96px); }
   .about-card > .badge { grid-column: 1; grid-row: 1 / span 4; align-self: center; justify-self: center; }
   .about-card > h2, .about-card > p { grid-column: 2; }
+}
+
+.rai-scene, .rai-stage { width: 100%; height: 100%; }
+.rai-hello {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -80%);
+  z-index: 6;
+  width: max-content;
+  max-width: min(245px, 104%);
+  padding: 10px 15px;
+  color: #faf5ff;
+  background: #211534f5;
+  border: 1px solid #bb86fc88;
+  border-radius: 18px 18px 18px 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  animation: rai-greet 6s ease both;
+}
+@keyframes rai-greet {
+  0%, 100% { opacity: 0; }
+  8%, 84% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rai-hello { animation: none; }
+}
+.rai-offline {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color: #dec8ff;
+  background: transparent;
+  font: inherit;
+}
+@media (max-width: 950px) {
+  .rai-hello { font-size: 12px; padding: 6px 8px; transform: translate(-50%, -42%); }
 }

@@ -1,4 +1,6 @@
 import "./index.css";
+import { useState } from "react";
+import { createRai } from "./rai/controllers";
 import { MotionConfig } from "framer-motion";
 import Chatbot from "./components/Chatbot"
 import Navbar from "./components/Navbar";
@@ -13,6 +15,9 @@ import Background from "./components/Background";
 import CustomCursor from "./components/CustomCursor";
 
 function App() {
+  const [rai] = useState(createRai);
+  const [open, setOpen] = useState(false);
+  const [dock, setDock] = useState(null);
   return (
     <MotionConfig reducedMotion="user"><div className="app">
       <Background />
@@ -21,8 +26,8 @@ function App() {
       <Navbar />
 
       <main>
-        <Hero />
-        <Chatbot></Chatbot>
+        <Hero rai={rai} dock={dock} openChat={() => setOpen(true)} />
+        <Chatbot rai={rai} isOpen={open} setIsOpen={setOpen} setDock={setDock} />
         <About />
         <Skills />
         <Projects />

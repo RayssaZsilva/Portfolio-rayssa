@@ -1,3 +1,5 @@
+import PortfolioActions from "./PortfolioActions";
+import { resume } from "../portfolio";
 import { useEffect, useRef, useState } from "react";
 import "./Chatbot.css";
 import ReactMarkdown from "react-markdown";
@@ -6,7 +8,7 @@ const STORAGE_KEY = "rai-chat-v2";
 const MAX_HISTORY = 20;
 const WELCOME = {
   sender: "bot",
-  text: "Olá! Eu sou o rAI, assistente virtual da Rayssa. Posso apresentar seus projetos, tecnologias, experiências e formação. O que gostaria de saber?",
+  text: "Olá! Eu sou a rAI, assistente virtual da Rayssa. Posso apresentar seus projetos, tecnologias, experiências e formação. O que gostaria de saber?",
   includeInHistory: false,
 };
 const SUGGESTIONS = [
@@ -28,15 +30,14 @@ function loadMessages() {
         item.text.length <= 4000
       )
       .slice(-MAX_HISTORY)
-      .map(({ sender, text }) => ({ sender, text }));
+      .map(({ sender, text, actions }) => ({ sender, text, actions }));
     return [WELCOME, ...valid];
   } catch {
     return [WELCOME];
   }
 }
 
-export default function Chatbot() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState(loadMessages);
@@ -67,7 +68,55 @@ export default function Chatbot() {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    const launcher = launcherRef.current;
+    const calendar = document.querySelector(".calendar-card");
+    if (!launcher || !calendar) return;
+    const position = () => {
+      const box = calendar.getBoundingClientRect();
+      const edge = window.innerHeight - 18;
+      const overlap = box.right > launcher.offsetLeft && box.bottom > edge - launcher.offsetHeight
+        && box.top < edge;
+      launcher.style.translate = overlap ? `0 ${box.top - edge - 8}px` : "";
+    };
+    const observer = new ResizeObserver(position);
+    observer.observe(calendar);
+    window.addEventListener("scroll", position, { passive: true });
+    window.addEventListener("resize", position);
+    position();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", position);
+      window.removeEventListener("resize", position);
+    };
+  }, [isOpen]);
+
+  const [reply, setReply] = useState(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    if (isLoading || !reply) {
+      const hold = () => rai.transition(isLoading ? "thinking" : "listening");
+      hold();
+      return rai.subscribe(() => {
+        if (rai.get().state === "idle") hold();
+      });
+    }
+    if (reply.error) {
+      rai.transition("idle");
+      return;
+    }
+    rai.play("speak", "agent", undefined, reply.text);
+    const timer = setTimeout(() => {
+      if (reply.actions?.length) {
+        rai.transition(reply.actions.some(a => a?.download === "cv") ? "happy" : "pointing");
+      } else rai.transition("listening");
+    }, Math.min(3800, Math.max(1400, reply.text.length * 45)));
+    return () => clearTimeout(timer);
+  }, [isOpen, isLoading, rai, reply]);
+
   const closeChat = () => {
+    rai.transition("farewell");
+    setReply(null);
     setIsOpen(false);
     requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
   };
@@ -77,7 +126,7 @@ export default function Chatbot() {
       const toSave = messages
         .filter((item) => item.includeInHistory !== false)
         .slice(-MAX_HISTORY)
-        .map(({ sender, text }) => ({ sender, text }));
+        .map(({ sender, text, actions }) => ({ sender, text, actions }));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch (error) {
       console.warn("Não foi possível salvar o histórico:", error);
@@ -93,6 +142,7 @@ export default function Chatbot() {
 
   const clearChat = () => {
     if (sendingRef.current) return;
+    setReply(null);
     setMessages([WELCOME]);
     setMessage("");
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* Armazenamento indisponível */ }
@@ -126,9 +176,13 @@ export default function Chatbot() {
       if (typeof data.response !== "string" || !data.response.trim()) {
         throw new Error("Resposta inválida do servidor");
       }
-      setMessages((prev) => [...prev, { sender: "bot", text: data.response }]);
+      const result = { sender: "bot", text: data.response,
+        actions: Array.isArray(data.actions) ? data.actions : [] };
+      setMessages((prev) => [...prev, result]);
+      if (windowRef.current) setReply(result);
 
     } catch (error) {
+      if (windowRef.current) setReply({ error: true });
       console.error("Erro ao enviar mensagem:", error);
 
       setMessages((prev) => [
@@ -172,7 +226,7 @@ export default function Chatbot() {
           onKeyDown={(event) => { if (event.key === "Escape") closeChat(); }}>
           <div className="chatbot-header">
             <div className="chatbot-title">
-              <span className="chatbot-icon">🪼</span>
+              <div className="rai-dock" ref={setDock} aria-label="rAI interativa" />
 
               <div>
                 <h2 id="rai-title">Assistente rAI </h2>
@@ -211,9 +265,12 @@ export default function Chatbot() {
 
                 <div className={`chatbot-message ${msg.sender}`}>
                   {msg.sender === "bot" ? (
-                    <ReactMarkdown>
-                      {msg.text}
-                    </ReactMarkdown>
+                    <>
+                      <ReactMarkdown skipHtml components={{ img: () => null }}>
+                        {msg.text}
+                      </ReactMarkdown>
+                      <PortfolioActions actions={msg.actions} close={closeChat} />
+                    </>
                   ) : (
                     msg.text
                   )}
@@ -224,6 +281,7 @@ export default function Chatbot() {
 
             {showSuggestions && !isLoading && (
               <div className="rai-suggestions">
+                <a className="rai-action" href={resume} download>Baixar currículo (PDF)</a>
                 {SUGGESTIONS.map((suggestion) => (
                   <button
                     key={suggestion}
@@ -263,7 +321,7 @@ export default function Chatbot() {
               type="text"
               value={message}
               maxLength={4000}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => { setReply(null); setMessage(e.target.value); }}
               placeholder={
                 isLoading
                   ? "Aguarde a resposta..."

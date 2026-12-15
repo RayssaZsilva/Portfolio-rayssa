@@ -1,0 +1,45 @@
+# rAI no portfólio
+
+O módulo procedural fica em `src/rai`. O ZIP de referência identifica a demonstração como v1.3. A integração preserva os arquivos originais de malha, materiais, expressões, animações e controle. Em `Avatar.tsx`, a integração trata o primeiro quadro, a atualização da cena visível e os gestos de toque.
+
+`App.jsx` cria um controlador por montagem. `Avatar3D.jsx` move a mesma cena entre a apresentação e o cabeçalho do chat. O balão aparece por seis segundos após o primeiro quadro pronto. O navegador suspende a animação fora da área visível. Em celulares com até quatro núcleos lógicos ou até 4 GB de memória informada pelo navegador, o modo econômico original usa resolução 1x e desliga o Bloom.
+
+## Ferramentas
+
+O endpoint existente recebe a mensagem e o histórico. O Gemini pode responder diretamente ou pedir até quatro chamadas em uma rodada. O servidor valida cada nome e os campos exatos em `backend/portfolio_tools.py`. As ferramentas apenas consultam dados públicos. O segundo pedido ao modelo inclui os resultados e não oferece novas ferramentas.
+
+| Ferramenta | Entrada aceita | Resultado na interface |
+| --- | --- | --- |
+| oferecer_curriculo | Nenhuma | Download do PDF definido em `src/portfolio.js` |
+| consultar_projeto | Título presente em `backend/knowledge/projects.json` | Cartão e acesso à seção de projetos |
+| mostrar_competencias | Nenhuma | Competências para o modelo e acesso à seção |
+| mostrar_secao | home, sobre, habilidades, projetos ou contato | Link interno validado |
+
+A navegação e o download dependem do clique do visitante. A lista inicial de sugestões também oferece o PDF sem chamar a API. Ao alterar competências, confira a lista em `Skills.jsx` e a ferramenta correspondente.
+
+## Verificação local
+
+Use Node 24 e as dependências do projeto. Execute na raiz do repositório.
+
+```sh
+npm run check
+npm run lint
+npm run build
+node --test tests/rai.mjs
+backend/venv/bin/python tests/test_portfolio_tools.py
+```
+
+Com um servidor local em execução, ajuste BASE_URL para sua porta. Os testes de navegador usam Chromium e Playwright. O teste de integração intercepta a requisição ao Gemini.
+
+```sh
+export BASE_URL=http://127.0.0.1:5175
+python tests/rai_integration.py
+python tests/chat_viewport.py
+python tests/responsive.py
+python tests/full_width.py
+python tests/projects_carousel.py
+```
+
+## Validação com Gemini
+
+Configure GEMINI_API_KEY somente no ambiente do backend. Com o frontend conectado ao FastAPI real, teste pedidos indiretos como “Que trabalho dela ajuda alguém a encontrar hospedagem?”, “Posso levar o histórico profissional dela para uma entrevista?” e “Quais linguagens ela conhece?”. Confira o cartão do Achô, o PDF oficial e a seção de competências. Confirme também que uma pergunta ambígua recebe um pedido de esclarecimento e que a conversa mantém o contexto entre mensagens.
