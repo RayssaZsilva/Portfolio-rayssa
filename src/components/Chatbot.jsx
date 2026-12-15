@@ -6,6 +6,28 @@ import ReactMarkdown from "react-markdown";
 
 const STORAGE_KEY = "rai-chat-v2";
 const MAX_HISTORY = 20;
+const CHAT_TIMEOUT = 35000;
+const errors = new Map([
+  ["missing_configuration", "A inteligência artificial ainda não foi configurada neste ambiente."],
+  ["provider_auth", "O serviço de IA recusou a autenticação."],
+  ["model_unavailable", "O modelo de IA está indisponível neste ambiente."],
+  ["provider_request", "O modelo de IA não aceitou a solicitação."],
+  ["rate_limit", "O limite de consultas foi atingido. Tente novamente mais tarde."],
+  ["timeout", "A resposta demorou demais. Tente novamente."],
+  ["invalid_response", "A resposta da IA não pôde ser processada."],
+  ["empty_response", "A IA não retornou uma resposta. Reformule sua pergunta."],
+]);
+
+function errorMessage(status, code) {
+  if (errors.has(code)) return errors.get(code);
+  if (status === 429) return errors.get("rate_limit");
+  if (status === 504 || status === 408) return errors.get("timeout");
+  if (status === 401 || status === 403) return "O acesso ao chat foi recusado.";
+  if (status === 422 || status === 400) return "Confira a mensagem e tente novamente.";
+  if (status === 404) return "O endereço do serviço de chat não foi encontrado.";
+  if (!status) return "Não foi possível conectar ao chat. Verifique sua conexão.";
+  return "O chat está indisponível no momento. Tente novamente mais tarde.";
+}
 const WELCOME = {
   sender: "bot",
   text: "Olá! Eu sou a rAI, assistente virtual da Rayssa. Posso apresentar seus projetos, tecnologias, experiências e formação. O que gostaria de saber?",
@@ -163,37 +185,43 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
     sendingRef.current = true;
     setIsLoading(true);
     setMessage("");
-    setMessages((prev) => [...prev, { sender: "user", text: userMessage }]);
+    // Only complete exchanges should be included in future Gemini requests.
+    const outgoing = { sender: "user", text: userMessage, includeInHistory: false };
+    setMessages((prev) => [...prev, outgoing]);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), CHAT_TIMEOUT);
+    let status = 0;
+    let code;
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: userMessage, history }),
       });
-      if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
+      status = response.status;
       const data = await response.json();
-      if (typeof data.response !== "string" || !data.response.trim()) {
-        throw new Error("Resposta inválida do servidor");
+      if (!response.ok || typeof data?.response !== "string" || !data.response.trim()) {
+        code = response.ok ? "invalid_response" : data?.detail;
+        throw new Error("chat");
       }
       const result = { sender: "bot", text: data.response,
         actions: Array.isArray(data.actions) ? data.actions : [] };
-      setMessages((prev) => [...prev, result]);
-      if (windowRef.current) setReply(result);
-
-    } catch (error) {
-      if (windowRef.current) setReply({ error: true });
-      console.error("Erro ao enviar mensagem:", error);
-
       setMessages((prev) => [
-        ...prev,
-        {
-          sender: "bot",
-          text: "Ops! Não consegui responder agora. Tente novamente.",
-          includeInHistory: false,
-        },
+        ...prev.map(item => item === outgoing ? { sender: "user", text: userMessage } : item),
+        result,
+      ]);
+      if (windowRef.current) setReply(result);
+    } catch {
+      if (windowRef.current) setReply({ error: true });
+      setMessage(userMessage);
+      const text = errorMessage(status, controller.signal.aborted ? "timeout" : code);
+      setMessages((prev) => [
+        ...prev, { sender: "bot", text, error: true, includeInHistory: false },
       ]);
     } finally {
+      clearTimeout(timeout);
       sendingRef.current = false;
       setIsLoading(false);
     }
@@ -263,7 +291,7 @@ export default function Chatbot({ rai, isOpen, setIsOpen, setDock }) {
                 className={`chatbot-message-row ${msg.sender}`}
               >
 
-                <div className={`chatbot-message ${msg.sender}`}>
+                <div role={msg.error ? "alert" : undefined} className={`chatbot-message ${msg.sender}`}>
                   {msg.sender === "bot" ? (
                     <>
                       <ReactMarkdown skipHtml components={{ img: () => null }}>
