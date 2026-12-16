@@ -29,7 +29,7 @@ class ChatGuard:
             return True
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"].rstrip("/") not in ("/chat", "/api/chat"):
+        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"].rstrip("/") not in ("/chat", "/api/chat", "/tts", "/api/tts"):
             return await self.app(scope, receive, send)
 
         async def reject(status, code):
@@ -43,7 +43,7 @@ class ChatGuard:
             return await reject(415, "invalid_content_type")
         # Trust only the peer provided by the ASGI server, never arbitrary client headers.
         peer = scope.get("client")
-        if not self.accept(peer[0] if peer else None):
+        if not self.accept((scope["path"].rstrip("/").endswith("/tts"), peer[0] if peer else None)):
             return await reject(429, "rate_limit")
 
         # Bound actual bytes, including requests without Content-Length.
