@@ -16,42 +16,74 @@ A **raIA** une Rayssa e Inteligência Artificial. Ela usa Gemini para explicar p
 
 ## Evolução do Portfólio
 
-Comecei com uma vitrine de projetos e um coelho 3D. Depois integrei um chatbot em Python ao site, conectei as respostas aos meus repositórios e adaptei a navegação para telas pequenas. A etapa seguinte foi transformar a personagem em uma assistente interativa.
+Dois projetos, um coelho 3D e uma página de apresentação deram origem a um portfólio com uma assistente que conversa por texto e voz.
 
-**[Explorar a última versão antes da raIA 3D](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/portfolio-pre-raia-3d)** · [Ver a captura](docs/evolucao/49c2e24.jpg) · [Comparar com a primeira integração 3D](https://github.com/RayssaZsilva/Portfolio-rayssa/compare/49c2e24...4b5bb6a)
+As datas seguem os registros da Vercel em UTC. Clique nas imagens para ampliar. As três primeiras capturas são de reconstruções locais, por isso o calendário mostra o dia da captura.
 
-### Publicações em produção
+### 🟣 12 de julho de 2026 · Primeira publicação
 
-As datas seguem o primeiro registro de sucesso do deploy selecionado em UTC. As Releases de arquivo foram criadas depois. Os marcos sem número têm nomes descritivos.
+<p align="center">
+  <a href="docs/evolucao/30959f7.jpg"><img src="docs/evolucao/30959f7.jpg" width="640" alt="Coelho 3D ao lado da apresentação, com o calendário abaixo dos botões"></a>
+</p>
 
-| Publicação | Versão ou marco | O que mudou | Tecnologias em destaque | Acesso |
-|---|---|---|---|---|
-| 12/07/2026 | [Primeira publicação](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/portfolio-inicial) | Perfil, habilidades, TopUm e Izipis em uma página com calendário e coelho 3D. | React, Vite e React Three Fiber | [Vercel](https://portfolio-rayssa-o5ulio97y-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/30959f788ec256a72f51023d50d5ef10bfbd2fb4) |
-| 28/07/2026 | [Portfólio v1.0](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/v1.0) | O Achô entrou na vitrine. Os cartões de projetos e o layout para celular ganharam ajustes. | React e CSS responsivo | [Vercel](https://portfolio-rayssa-o4zl4xaiv-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/b42637399691c954c41a305c0f18126557604f0e) |
-| 05/08/2026 | Novo destaque inicial | A apresentação ganhou animações, iluminação do coelho e um atalho para baixar o currículo. | Framer Motion e Drei | [Vercel](https://portfolio-rayssa-55bgmc9cv-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/5cbdf6ebc9e6a8752af26bafa5dc651268e0ad15) |
-| 29/09/2026 | [Chat 1.0](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/rai-v1.0.0) | O primeiro chatbot adicionou perguntas e respostas à navegação tradicional. | Python, FastAPI e Gemini | [Vercel](https://portfolio-rayssa-6lxw6fuzn-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/68ad5cbe541c0fb47d5f375d7e7d6306bde69d18) |
-| 29/09/2026 | [Chat 2.0](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/rai-v2.0.0) | O envio do histórico permitiu continuar uma conversa sem repetir a pergunta anterior. | React e FastAPI | [Vercel](https://portfolio-rayssa-b585uzxof-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/6949f2decb939b1b981e4e721117afd9f235f7c3) |
-| 29/09/2026 | API na Vercel | A integração passou a incluir rotas de produção para o backend. | FastAPI e Vercel Functions | [Vercel](https://portfolio-rayssa-gqwh7s1hj-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/a78bda59408a90c72b8a86e211b5fc68b45d5bb3) |
-| 04/11/2026 | [Chat 2.1 integrado](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/rai-v2.1.0) | O [PR #1](https://github.com/RayssaZsilva/Portfolio-rayssa/pull/1) levou a consulta de repositórios e as respostas formatadas à main. | API do GitHub e React Markdown | [Vercel](https://portfolio-rayssa-739mf48cl-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/918e97bd9e8b6693ebb02ef228ab23b800189377) |
-| 10/11/2026 | [Última versão com coelho 3D](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/portfolio-pre-raia-3d) | O [PR #2](https://github.com/RayssaZsilva/Portfolio-rayssa/pull/2) trouxe carrossel com pausa, navegação móvel e chat adaptado ao espaço disponível. | React, CSS e FastAPI | [Vercel](https://portfolio-rayssa-1ljkesap9-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/49c2e24fb48c6f6d48e0c60379ad522d265ae7cf) |
+Reuni meu perfil, minhas habilidades e os projetos TopUm e Izipis em uma única página. O coelho 3D, o relógio e o calendário já faziam parte da primeira interface.
 
-### Comparação visual
+**Tecnologias** · React · Vite · React Three Fiber
 
-| Primeira página | Antes da raIA 3D | raIA em Preview |
-|---|---|---|
-| [![Página inicial com o coelho e o calendário abaixo do texto](docs/evolucao/30959f7.jpg)](docs/evolucao/30959f7.jpg) | [![Coelho ao lado do calendário e botão de chat](docs/evolucao/49c2e24.jpg)](docs/evolucao/49c2e24.jpg) | [![Personagem raIA com balão de conversa](public/preview/preview.png)](public/preview/preview.png) |
+[Código-fonte](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/30959f788ec256a72f51023d50d5ef10bfbd2fb4) · [Release](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/portfolio-inicial) · [Ver versão](https://portfolio-rayssa-o5ulio97y-rayssasteele3-4796s-projects.vercel.app) <sub>acesso público não confirmado</sub>
 
-[Ver também a captura da v1.0](docs/evolucao/b426373.jpg). As capturas históricas foram feitas em builds locais dos commits originais. A data do calendário é a da captura. A imagem da raIA vem do repositório.
+### 🟣 28 de julho de 2026 · Portfólio v1.0
 
-### Desenvolvimento da raIA
+<p align="center">
+  <a href="docs/evolucao/b426373.jpg"><img src="docs/evolucao/b426373.jpg" width="640" alt="Página inicial da v1.0 com o coelho e os atalhos para projetos e perfil"></a>
+</p>
 
-| Preview em UTC | Marco | Funcionalidade | Acesso |
-|---|---|---|---|
-| 15/12/2026 | Integração 3D | React Three Fiber e Gemini conectam a personagem ao chat e às ações do portfólio. | [Preview](https://portfolio-rayssa-cjbtwkhhc-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/4b5bb6af587a26b62050595463d5e4bee1a3a45a) |
-| 15/12/2026 | Conversa 1.8 | Web Speech API alterna escuta e leitura da resposta. | [Preview](https://portfolio-rayssa-8475uyir0-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/e3d7bb41365104c058c14b432012b8c05a6274e9) |
-| 16/12/2026 | raIA 1.9 | A saudação Sulafat usa um WAV permanente. A busca por áudio prioriza a biblioteca e o IndexedDB antes da síntese. | [Preview](https://portfolio-rayssa-c5q3wyzhv-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/3665a5834769c48e017ca95d0dad7926202da46a) |
+Mantive a página inicial e ampliei a vitrine com o **Achô**, um projeto de busca de hospedagens. Ajustei os cartões dos projetos e a navegação em telas pequenas.
 
-Os endereços da Vercel identificam deployments específicos. Acesso público e retenção futura dependem das configurações do projeto. Se um endereço pedir login ou expirar, use a captura e o código do respectivo commit. [Consultar os registros, as tags e as instruções de reconstrução](docs/evolucao/README.md).
+**Tecnologias** · React · CSS responsivo · React Three Fiber
+
+[Código-fonte](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/b42637399691c954c41a305c0f18126557604f0e) · [Release](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/v1.0) · [Ver versão](https://portfolio-rayssa-o4zl4xaiv-rayssasteele3-4796s-projects.vercel.app) <sub>acesso público não confirmado</sub>
+
+### 🟣 10 de novembro de 2026 · O coelho 3D e o chat de texto
+
+<p align="center">
+  <a href="docs/evolucao/49c2e24.jpg"><img src="docs/evolucao/49c2e24.jpg" width="640" alt="Coelho iluminado em roxo, calendário à direita e botão do chat no canto inferior"></a>
+</p>
+
+Além de explorar os projetos, o visitante passou a poder fazer perguntas sobre eles. Integrei o chat ao Gemini e à API do GitHub, adicionei histórico à conversa e adaptei o carrossel e o painel de mensagens ao celular. Esta foi a **última versão com o coelho**.
+
+**Tecnologias** · React · Three.js · Python · FastAPI · Gemini · API do GitHub
+
+[Código-fonte](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/49c2e24fb48c6f6d48e0c60379ad522d265ae7cf) · [Release](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/portfolio-pre-raia-3d) · [Ver versão](https://portfolio-rayssa-1ljkesap9-rayssasteele3-4796s-projects.vercel.app) <sub>acesso público não confirmado</sub>
+
+### 🟣 16 de dezembro de 2026 · raIA v1.9 · Preview
+
+<p align="center">
+  <a href="public/preview/preview.png"><img src="public/preview/preview.png" width="640" alt="raIA com balão de conversa no lugar do coelho, ao lado do calendário"></a>
+</p>
+
+A personagem passou a ser a entrada para o chat. Ao clicar na **raIA**, o visitante pode conversar por texto ou voz, explorar projetos e baixar meu currículo. O botão “Ouvir resposta” reproduz a saudação Sulafat salva, sem gerar outro áudio.
+
+**Tecnologias** · React Three Fiber · FastAPI · Gemini · Web Speech API · IndexedDB
+
+[Código-fonte](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/3665a5834769c48e017ca95d0dad7926202da46a) · [Abrir Preview](https://portfolio-rayssa-c5q3wyzhv-rayssasteele3-4796s-projects.vercel.app) <sub>acesso público não confirmado</sub>
+
+<details>
+<summary>Ver os sete marcos intermediários</summary>
+
+O acesso público a todos os links da Vercel abaixo permanece sem confirmação.
+
+- **05/08/2026 · Novo destaque inicial** — A apresentação ganhou animações, iluminação do coelho e um atalho para baixar o currículo. [Vercel](https://portfolio-rayssa-55bgmc9cv-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/5cbdf6ebc9e6a8752af26bafa5dc651268e0ad15)
+- **29/09/2026 · [Chat 1.0](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/rai-v1.0.0)** — O primeiro chatbot adicionou perguntas e respostas à navegação tradicional. [Vercel](https://portfolio-rayssa-6lxw6fuzn-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/68ad5cbe541c0fb47d5f375d7e7d6306bde69d18)
+- **29/09/2026 · [Chat 2.0](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/rai-v2.0.0)** — O envio do histórico permitiu continuar uma conversa sem repetir a pergunta anterior. [Vercel](https://portfolio-rayssa-b585uzxof-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/6949f2decb939b1b981e4e721117afd9f235f7c3)
+- **29/09/2026 · API na Vercel** — A integração passou a incluir rotas de produção para o backend. [Vercel](https://portfolio-rayssa-gqwh7s1hj-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/a78bda59408a90c72b8a86e211b5fc68b45d5bb3)
+- **04/11/2026 · [Chat 2.1 integrado](https://github.com/RayssaZsilva/Portfolio-rayssa/releases/tag/rai-v2.1.0)** — O [PR #1](https://github.com/RayssaZsilva/Portfolio-rayssa/pull/1) levou a consulta de repositórios e as respostas formatadas à main. [Vercel](https://portfolio-rayssa-739mf48cl-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/918e97bd9e8b6693ebb02ef228ab23b800189377)
+- **15/12/2026 · Integração 3D** — React Three Fiber e Gemini conectam a personagem ao chat e às ações do portfólio. [Preview](https://portfolio-rayssa-cjbtwkhhc-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/4b5bb6af587a26b62050595463d5e4bee1a3a45a)
+- **15/12/2026 · Conversa 1.8** — Web Speech API alterna escuta e leitura da resposta. [Preview](https://portfolio-rayssa-8475uyir0-rayssasteele3-4796s-projects.vercel.app) · [Código](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/e3d7bb41365104c058c14b432012b8c05a6274e9)
+
+</details>
+
+[Arquivo de versões e instruções de reconstrução](docs/evolucao/README.md) · [Inventário de deployments](docs/evolucao/deployments.csv)
 
 ---
 <h1>
