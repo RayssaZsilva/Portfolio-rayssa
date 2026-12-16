@@ -33,13 +33,13 @@ def get_github_projects():
         url,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": "Chat-rAI-Portfolio",
+            "User-Agent": "Chat-raIA-Portfolio",
         },
     )
 
     try:
         with urllib.request.urlopen(
-            request, timeout=8
+            request, timeout=3
         ) as response:
             repositories = json.load(response)
 
@@ -70,6 +70,6 @@ def get_github_projects():
         urllib.error.URLError,
         TimeoutError,
         ValueError,
-    ) as error:
-        print(f"Erro na consulta ao GitHub: {error}")
+    ):
+        print("Consulta pública ao GitHub indisponível.")
         return _cache["data"] or []

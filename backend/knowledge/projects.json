@@ -1,0 +1,385 @@
+[
+  {
+    "titulo": "raIA",
+    "logo": "/icons/45060.png",
+    "descricao": "raIA une Rayssa e Inteligência Artificial. É a assistente virtual 3D que apresenta a trajetória e os projetos da Rayssa por texto e voz.",
+    "tecnologias": [
+      "React",
+      "TypeScript",
+      "Three.js",
+      "Python",
+      "FastAPI",
+      "Gemini API"
+    ],
+    "vitrine": true,
+    "aliases": [
+      "Chat raIA",
+      "Chatbot raIA",
+      "raIA 3D"
+    ],
+    "tipo": [
+      "web",
+      "IA"
+    ],
+    "funcionalidades": [
+      "Conversa com histórico",
+      "Ditado, leitura de respostas e conversa contínua por voz",
+      "Consulta de projetos e competências",
+      "Acesso ao currículo e às seções"
+    ],
+    "diferencial": "O mesmo avatar 3D reage à conversa, da escuta à apresentação dos resultados.",
+    "status": "Integração 3D em avaliação na Preview.",
+    "fontes": [
+      "src/raia/RaiaAvatar.tsx",
+      "backend/portfolio_tools.py",
+      "docs/raia-3d.md"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/Portfolio-rayssa",
+    "resumoVitrine": "Assistente 3D que conversa por texto e voz sobre minha formação e meus projetos e ajuda a navegar pelo portfólio."
+  },
+  {
+    "titulo": "Achô",
+    "logo": "/icons/64714.png",
+    "descricao": "Permite buscar hospedagens por cidade e comparar opções a partir dos detalhes dos hotéis.",
+    "tecnologias": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "React Router",
+      "React Leaflet",
+      "LocalStorage"
+    ],
+    "linkDemo": "https://acho-ten.vercel.app/",
+    "destaque": true,
+    "vitrine": true,
+    "aliases": [
+      "Acho"
+    ],
+    "tipo": [
+      "web"
+    ],
+    "funcionalidades": [
+      "Pesquisa por cidade",
+      "Detalhes dos hotéis",
+      "Favoritos",
+      "Telas de cadastro, login e perfil"
+    ],
+    "diferencial": "O catálogo local permite explorar a interface sem depender da disponibilidade de uma API de hotéis.",
+    "status": "Demonstração com dados locais. Reservas reais não confirmadas.",
+    "fontes": [
+      "README.md",
+      "src/App.tsx",
+      "src/services/HotelServiceLocal.ts"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/Acho",
+    "resumoVitrine": "Plataforma de busca de hospedagens com pesquisa por cidade, detalhes dos hotéis, favoritos, login, cadastro, perfil de usuário e persistência de dados com LocalStorage."
+  },
+  {
+    "titulo": "TopUm",
+    "logo": "/icons/109679.png",
+    "descricao": "Organiza tarefas escolares e prazos em um só lugar.",
+    "tecnologias": [
+      "React",
+      "Firebase",
+      "Tailwind"
+    ],
+    "vitrine": true,
+    "aliases": [
+      "Top Um"
+    ],
+    "tipo": [
+      "aplicativo"
+    ],
+    "funcionalidades": [
+      "Organização de tarefas",
+      "Acompanhamento de atividades e prazos"
+    ],
+    "diferencial": null,
+    "status": null,
+    "fontes": [
+      "Portfólio, cartão TopUm"
+    ],
+    "autoria": "Desenvolvido em grupo.",
+    "resumoVitrine": "Aplicativo para organizar tarefas escolares, acompanhar atividades e gerenciar prazos. Desenvolvido em grupo"
+  },
+  {
+    "titulo": "Izipis",
+    "logo": "/icons/108565.png",
+    "descricao": "Sistema de ponto de venda e controle de estoque para pequenos e médios mercados.",
+    "tecnologias": [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "LocalStorage"
+    ],
+    "vitrine": true,
+    "aliases": [
+      "Izips",
+      "Izipis PDV"
+    ],
+    "tipo": [
+      "web",
+      "acadêmico"
+    ],
+    "funcionalidades": [
+      "Frente de caixa por SKU",
+      "Recebimento de mercadorias",
+      "Gestão de estoque e relatórios de vendas"
+    ],
+    "diferencial": "Reúne o recebimento e a venda na mesma interface. O módulo Izipis Predict usa dados de demonstração.",
+    "status": "Projeto da disciplina de Engenharia de Requisitos com demonstração no GitHub Pages.",
+    "fontes": [
+      "README.md",
+      "package.json",
+      "services/mockPredictData.ts",
+      "app/(pdv)/pdv/page.tsx"
+    ],
+    "linkGithub": "https://github.com/Engenharia-de-Requisitos-CIC-5/Izipis",
+    "linkDemo": "https://engenharia-de-requisitos-cic-5.github.io/Izipis/",
+    "resumoVitrine": "Sistema PDV para minimercado com gerenciamento de produtos e vendas."
+  },
+  {
+    "titulo": "MEDBOX 1.0",
+    "aliases": [
+      "MedBox",
+      "Med Box",
+      "MedBox-3D",
+      "MedBox 3D",
+      "Med Box 1.0"
+    ],
+    "tipo": [
+      "acadêmico",
+      "sistemas embarcados",
+      "prototipagem física",
+      "simulador web"
+    ],
+    "descricao": "Organizador de medicamentos com quatro compartimentos. Sinaliza qual dose está prevista para cada horário e permite confirmar cada alerta separadamente.",
+    "tecnologias": [
+      "ESP32",
+      "MicroPython",
+      "DS1307",
+      "LCD 16×2",
+      "Wokwi",
+      "React",
+      "TypeScript",
+      "Three.js",
+      "OpenSCAD"
+    ],
+    "funcionalidades": [
+      "Quatro horários independentes",
+      "Avisos no LCD, LEDs e buzzer",
+      "Salvamento local dos horários",
+      "Confirmação individual por botão"
+    ],
+    "diferencial": "Quando há doses simultâneas, uma fila segue a ordem de configuração. Confirmar uma dose mantém as demais pendentes.",
+    "status": "Protótipo acadêmico. Simulador web e projeto eletrônico documentados. Montagem e validação física pendentes segundo a documentação. Sem certificação como dispositivo médico.",
+    "fontes": [
+      "README.md",
+      "docs/evolucao-do-projeto.md",
+      "docs/testes-e-validacao.md",
+      "firmware/main.py",
+      "src/medbox.ts",
+      "impressao-3d/README.md"
+    ],
+    "versoes": [
+      {
+        "nome": "Circuito original no Wokwi",
+        "detalhes": "ESP32 com firmware em MicroPython, relógio DS1307, LCD, quatro LEDs, buzzer e botões. Opera localmente."
+      },
+      {
+        "nome": "Simulador web 3D",
+        "detalhes": "React, TypeScript, Vite, Three.js, React Three Fiber e Drei. Tampas interativas, câmara eletrônica, cartões de dose e modo de teste no navegador."
+      },
+      {
+        "nome": "Projeto para fabricação",
+        "detalhes": "OpenSCAD e seis arquivos STL para corpo, bandeja e quatro tampas. As medidas precisam de validação física."
+      }
+    ],
+    "limites": "Não afirmar dispensação automática, ingestão comprovada, conexão à internet ou uso clínico. MedBox-3D é o nome do repositório, não a versão 3.0.",
+    "rotuloDemo": "Explorar o simulador 3D",
+    "links": [
+      {
+        "rotulo": "Ver circuito no Wokwi",
+        "url": "https://wokwi.com/projects/478065039342864385"
+      },
+      {
+        "rotulo": "Ver peças para impressão",
+        "url": "https://github.com/RayssaZsilva/MedBox-3D/tree/main/impressao-3d"
+      }
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/MedBox-3D",
+    "linkDemo": "https://med-box-3-d.vercel.app/"
+  },
+  {
+    "titulo": "Quebra-Cabeça",
+    "aliases": [
+      "Quebra-Cabeca",
+      "Quebra Cabeça"
+    ],
+    "tipo": [
+      "web"
+    ],
+    "descricao": "Exercita pesquisa e síntese oral por meio de desafios cronometrados.",
+    "tecnologias": [
+      "React",
+      "JavaScript",
+      "LocalStorage"
+    ],
+    "funcionalidades": [
+      "Sorteio de assunto",
+      "Temporizadores",
+      "Histórico local"
+    ],
+    "diferencial": "Propõe dez minutos para pesquisar e um minuto para explicar o tema com as próprias palavras.",
+    "status": "Demonstração web publicada.",
+    "fontes": [
+      "README.md",
+      "src/App.jsx",
+      "src/data/topics.js"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/Quebra-Cabeca",
+    "linkDemo": "https://quebra-cabeca-seven.vercel.app/"
+  },
+  {
+    "titulo": "Portfólio Rayssa",
+    "aliases": [
+      "Portfolio-rayssa",
+      "portfólio interativo",
+      "site da Rayssa"
+    ],
+    "tipo": [
+      "web"
+    ],
+    "descricao": "Apresenta formação, competências, projetos e meios de contato.",
+    "tecnologias": [
+      "React",
+      "JavaScript",
+      "Vite",
+      "CSS",
+      "Three.js",
+      "FastAPI"
+    ],
+    "funcionalidades": [
+      "Carrossel de projetos",
+      "Currículo em PDF",
+      "Calendário e relógio",
+      "Assistente conversacional"
+    ],
+    "diferencial": "Combina navegação convencional com ajuda conversacional.",
+    "status": "Site publicado. A integração do novo avatar está em Preview.",
+    "fontes": [
+      "README.md",
+      "src/App.jsx",
+      "src/components/Hero.jsx"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/Portfolio-rayssa",
+    "linkDemo": "https://portfolio-rayssa.vercel.app/"
+  },
+  {
+    "titulo": "MICELIUM",
+    "aliases": [
+      "amicelum.app",
+      "amicelum"
+    ],
+    "tipo": [
+      "web"
+    ],
+    "descricao": "Permite registrar e revisar hábitos do dia.",
+    "tecnologias": [
+      "React",
+      "JavaScript",
+      "LocalStorage"
+    ],
+    "funcionalidades": [
+      "Registro de água e sono",
+      "Edição do registro diário"
+    ],
+    "diferencial": "Salva os dados no próprio navegador.",
+    "status": "Demonstração web indicada no GitHub.",
+    "fontes": [
+      "src/App.jsx"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/amicelum.app",
+    "linkDemo": "https://amicelum-demo.vercel.app/"
+  },
+  {
+    "titulo": "RC3D",
+    "aliases": [
+      "RC 3D",
+      "Catalago_3D",
+      "Catálogo 3D",
+      "Rayssa3D"
+    ],
+    "tipo": [
+      "web"
+    ],
+    "descricao": "Catálogo de produtos de impressão 3D.",
+    "tecnologias": [
+      "React",
+      "TypeScript",
+      "Vite"
+    ],
+    "funcionalidades": [
+      "Filtro por categoria",
+      "Cartões de produtos",
+      "Contato por WhatsApp"
+    ],
+    "diferencial": "Permite iniciar uma conversa sobre o produto selecionado.",
+    "status": "Demonstração web indicada no GitHub.",
+    "fontes": [
+      "src/App.tsx",
+      "src/components/ProductCard.tsx"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/Catalago_3D",
+    "linkDemo": "https://catalago3d-seven.vercel.app/"
+  },
+  {
+    "titulo": "SmartSeller",
+    "aliases": [
+      "Smart Seller"
+    ],
+    "tipo": [
+      "automação"
+    ],
+    "descricao": "Automatiza e integra operações com o Mercado Livre.",
+    "tecnologias": [],
+    "funcionalidades": [
+      "Fluxo de autenticação e gerenciamento"
+    ],
+    "diferencial": null,
+    "status": null,
+    "fontes": [
+      "RayssaZsilva/README.md, perfil público"
+    ]
+  },
+  {
+    "titulo": "TopiUM",
+    "aliases": [
+      "app_snack"
+    ],
+    "tipo": [
+      "mobile"
+    ],
+    "descricao": "Aplicativo com desafios, temporizador de estudos e ranking.",
+    "tecnologias": [
+      "React Native",
+      "Expo",
+      "TypeScript"
+    ],
+    "funcionalidades": [
+      "Pomodoro de 25 minutos",
+      "Histórico de sessões",
+      "Tela de ranking e perfil"
+    ],
+    "diferencial": "Combina sessões de foco e desafios pontuados.",
+    "status": "Código público. A tela de ranking depende de um serviço local.",
+    "fontes": [
+      "App.tsx",
+      "screens/Home.tsx",
+      "screens/Pomodoro.tsx",
+      "screens/Ranking.tsx"
+    ],
+    "linkGithub": "https://github.com/RayssaZsilva/app_snack"
+  }
+]

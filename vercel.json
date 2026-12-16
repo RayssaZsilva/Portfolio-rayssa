@@ -1,4 +1,10 @@
 {
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "backend/knowledge/*.json",
+      "maxDuration": 40
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path*",

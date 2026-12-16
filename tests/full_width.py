@@ -28,7 +28,7 @@ with sync_playwright() as p:
             assert page.locator('.menu').is_visible()
             page.keyboard.press('Escape')
             assert not page.locator('.menu').is_visible()
-        page.get_by_role('button',name='Abrir chat',exact=True).click()
+        page.get_by_role('button',name='Chat raIA — abrir conversa',exact=True).click()
         box=page.locator('.chatbot-window').bounding_box()
         assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=width and box['y']+box['height']<=900
         page.keyboard.press('Escape')

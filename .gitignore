@@ -30,3 +30,6 @@ backend/venv/
 __pycache__/
 *.pyc
 /work/
+.env.*
+!.env.example
+.vercel/

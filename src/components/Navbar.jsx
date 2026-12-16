@@ -68,9 +68,9 @@ export default function Navbar() {
           className="logo"
           type="button"
           onClick={() => goTo("home")}
-          aria-label="Voltar ao início"
+          title="Voltar ao início"
         >
-          <span>R</span>
+          <span aria-hidden="true">R</span>
           <h2>Rayssa</h2>
         </button>
 

@@ -22,7 +22,7 @@ export default function About() {
 
           <span className="badge">
       <img
-    src="/preview/perfil.jpeg"
+    src="/preview/perfil.jpeg" loading="lazy" decoding="async"
     alt="Foto de Rayssa"
     style={{
       width: "130px",

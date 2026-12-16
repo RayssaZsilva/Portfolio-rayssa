@@ -61,11 +61,15 @@ export default function ProjectsCarousel({ projects }) {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    const visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; });
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (inView && !paused && !reducedMotion) frame = requestAnimationFrame(tick);
+    });
     visibility.observe(element);
     measure();
     element.addEventListener("scroll", onScroll, { passive: true });
-    if (!paused && !reducedMotion) frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();

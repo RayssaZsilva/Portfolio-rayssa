@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
+@import "@fontsource-variable/outfit";
 
 /* =========================================================
    TOKENS / BASE
@@ -21,7 +21,7 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "Outfit", sans-serif;
+  font-family: "Outfit Variable", sans-serif;
 }
 
 html {
@@ -333,7 +333,7 @@ canvas {
 }
 
 /* =========================================================
-   HERO DIREITO / COELHO / CALENDÁRIO
+   HERO DIREITO / raIA / CALENDÁRIO
 ========================================================= */
 
 .hero-right {
@@ -354,7 +354,6 @@ canvas {
   left: -155px;
   z-index: 5;
   overflow: visible;
-  animation: floatRabbit 5s ease-in-out infinite;
 }
 
 .avatar3d canvas {
@@ -412,16 +411,6 @@ canvas {
   font-size: 35px;
 }
 
-@keyframes floatRabbit {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-18px);
-  }
-}
 
 /* =========================================================
    SOBRE
@@ -1153,7 +1142,7 @@ canvas {
     font-size: 18px;
   }
 
-  /* Coelho + calendário */
+  /* raIA + calendário */
   .hero-right {
     width: 100%;
     max-width: 380px;
@@ -1399,4 +1388,53 @@ section[id] { scroll-margin-top: 100px; }
   .about-card { display: grid; grid-template-columns: minmax(220px, 0.6fr) minmax(0, 1.4fr); column-gap: clamp(32px, 5vw, 96px); }
   .about-card > .badge { grid-column: 1; grid-row: 1 / span 4; align-self: center; justify-self: center; }
   .about-card > h2, .about-card > p { grid-column: 2; }
+}
+
+.raia-scene, .raia-stage { width: 100%; height: 100%; }
+.raia-hello {
+  position: absolute;
+  top: 1%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 9px 15px;
+  color: #faf5ff;
+  background: linear-gradient(120deg, #532582eb, #28113ee6);
+  border: 1px solid #c6a3ff8c;
+  border-radius: 20px 20px 20px 5px;
+  box-shadow: 0 3px 18px #a855f738;
+  font-weight: 500;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-wrap: balance;
+  text-align: center;
+  animation: raia-greet 3.6s ease-in-out infinite;
+}
+.raia-hello, .raia-stage[role="button"], .avatar3d canvas { cursor: pointer; }
+.raia-hello:hover { border-color: #ead6ff; }
+.raia-hello:focus-visible, .raia-stage:focus-visible {
+  outline: 3px solid #e1cdff;
+  outline-offset: 3px;
+}
+@keyframes raia-greet {
+  50% { border-color: #dab6ffca; box-shadow: 0 4px 22px #a855f766; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raia-hello { animation: none; }
+}
+.raia-offline {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color: #dec8ff;
+  background: transparent;
+  font: inherit;
+}
+@media (max-width: 950px) {
+  .raia-hello { top: -30px; font-size: 12px; padding: 5px 7px; }
+  .hero-right { padding-top: 30px; }
 }

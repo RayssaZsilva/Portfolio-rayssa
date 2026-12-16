@@ -78,7 +78,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     assert abs(carousel.evaluate('(e)=>e.scrollLeft')-start)>40
     client.send('Emulation.setTouchEmulationEnabled', {'enabled': False})
-    link = page.locator('.carousel-group:not([aria-hidden]) .btn-demo')
+    link = page.locator('.carousel-group:not([aria-hidden]) .btn-demo[aria-label*="Achô"]')
     link.focus()
     with page.expect_popup() as popup:
         link.click()

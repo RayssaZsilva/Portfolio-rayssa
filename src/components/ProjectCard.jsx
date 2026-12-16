@@ -35,7 +35,7 @@ export default function ProjectCard({
       <h3 className="project-title">
         {logo && (
           <img
-            src={logo}
+            src={logo} loading="lazy" decoding="async"
             alt={`Logo ${titulo}`}
             className="project-logo"
           />
