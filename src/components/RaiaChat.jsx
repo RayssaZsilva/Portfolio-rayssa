@@ -1,3 +1,4 @@
+import { greeting } from '../../backend/knowledge/voice.json';
 import { clearAudio } from "../voice/neural";
 import { AudioLines, Mic, Volume2, Square, X } from "lucide-react";
 import { useRaiaVoice } from "../voice/useRaiaVoice";
@@ -47,7 +48,7 @@ function errorMessage(status, code) {
 }
 const WELCOME = {
   sender: "bot",
-  text: "Olá! Eu sou a raIA, assistente virtual da Rayssa. Posso apresentar seus projetos, tecnologias, experiências e formação. O que gostaria de saber?",
+  text: greeting,
   includeInHistory: false,
 };
 const SUGGESTIONS = [
@@ -369,7 +370,7 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
                         {msg.text}
                       </ReactMarkdown>
                       <PortfolioActions actions={msg.actions} close={closeChat} />
-                      {voice.canRead && !msg.error && msg !== WELCOME && (
+                      {voice.canRead && !msg.error && (
                         <button type="button" className="raia-read" title={voice.voiceName || undefined} disabled={recording || isLoading}
                           onClick={() => {
                             setReply({ voice: true });

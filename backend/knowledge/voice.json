@@ -27,6 +27,8 @@
     "MICELIUM. Permite registrar e revisar hábitos do dia.",
     "RC3D. Catálogo de produtos de impressão 3D.",
     "SmartSeller. Automatiza e integra operações com o Mercado Livre.",
-    "TopiUM. Aplicativo com desafios, temporizador de estudos e ranking."
-  ]
+    "TopiUM. Aplicativo com desafios, temporizador de estudos e ranking.",
+    "Olá! Eu sou a raIA, assistente virtual da Rayssa. Que bom ter você aqui!"
+  ],
+  "greeting": "Olá! Eu sou a raIA, assistente virtual da Rayssa. Que bom ter você aqui!"
 }

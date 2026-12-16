@@ -79,6 +79,7 @@ async function resolveClip(key, text, token, shared, signal, generation) {
     metrics.misses++;
   }
   signal.throwIfAborted();
+  if (text === config.greeting) throw Error();
   if (Date.now() < cooldown) throw Error();
   const response = await fetch("/api/tts", {
     method: "POST", headers: { "Content-Type": "application/json" },
