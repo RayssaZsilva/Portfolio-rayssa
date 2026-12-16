@@ -1,5 +1,7 @@
 # Conversa por voz com a raIA
 
+A versão 1.9 consulta a [biblioteca e o cache de voz](voz-neural.md) antes da leitura pelo navegador. A ativação do Gemini TTS depende da validação do plano gratuito.
+
 ## Como experimentar
 
 1. Abra a Preview HTTPS no Chrome ou Edge atualizado. Abra o chat e toque no microfone. Autorize o acesso e diga “Qual é a finalidade do MedBox?”. A raIA fica atenta. Ao terminar, aguarde o navegador detectar a pausa, revise o texto e envie. O X ou Esc cancela o ditado e preserva o rascunho.
@@ -11,9 +13,9 @@
 
 O adaptador Web Speech usa reconhecimento em português brasileiro em contexto seguro, por até 45 segundos por tentativa. O navegador pode encerrar ao detectar silêncio. Sem reconhecimento, use o ditado do teclado ou digite. Sem síntese, as respostas continuam disponíveis para leitura e tecnologias assistivas. Rede, permissões e políticas do navegador podem limitar ambos os recursos.
 
-O portfólio não grava arquivos de áudio nem os envia ao backend. O navegador ou sistema pode processar áudio e texto nos servidores do próprio fornecedor. A mensagem revisada segue pelo fluxo existente do Gemini após o envio. Nenhum serviço pago adicional foi integrado.
+O portfólio não grava arquivos de áudio do microfone nem os envia ao backend. O navegador ou sistema pode processar áudio e texto nos servidores do próprio fornecedor. A mensagem revisada segue pelo fluxo existente do Gemini após o envio. Nenhum serviço pago adicional foi integrado.
 
-Cada trecho usa pitch 1.3, rate 0.95 e volume 0.85. O motor pode limitar ou ignorar os ajustes. A seleção dá menos prioridade a vozes identificadas como infantis e prioriza pt-BR, nomes associados a vozes femininas e indicações de qualidade natural. Depois tenta outras vozes em português ou solicita pt-BR ao motor padrão. Passe o cursor sobre “Ouvir resposta” para consultar o nome quando disponível. Instalar vozes em português do Brasil no sistema e reabrir o navegador pode ampliar as opções. A API não garante gênero, idade, timbre ou naturalidade. O Chromium da validação em nuvem expôs as APIs, mas não enumerou vozes. É preciso avaliar a voz e o microfone no dispositivo real.
+Na Web Speech, cada trecho usa pitch 1.3, rate 0.95 e volume 0.85. O motor pode limitar ou ignorar os ajustes. A seleção dá menos prioridade a vozes identificadas como infantis e prioriza pt-BR, nomes associados a vozes femininas e indicações de qualidade natural. Depois tenta outras vozes em português ou solicita pt-BR ao motor padrão. Passe o cursor sobre “Ouvir resposta” para consultar o nome quando disponível. Instalar vozes em português do Brasil no sistema e reabrir o navegador pode ampliar as opções. A API não garante gênero, idade, timbre ou naturalidade. O Chromium da validação em nuvem expôs as APIs, mas não enumerou vozes. É preciso avaliar a voz e o microfone no dispositivo real.
 
 ## Implementação e testes
 

@@ -12,7 +12,7 @@ A **raIA** une Rayssa e Inteligência Artificial. Ela usa Gemini para explicar p
 
 ![Portfólio de Rayssa com a raIA](./public/preview/preview.png)
 
-[Arquitetura e ferramentas](docs/raia-3d.md) · [Voz e privacidade](docs/voz.md) · [Alterações](CHANGELOG.md)
+[Arquitetura e ferramentas](docs/raia-3d.md) · [Voz e privacidade](docs/voz.md) · [raIA 1.9 e validação da voz neural](docs/voz-neural.md) · [Alterações](CHANGELOG.md)
 
 ---
 <h1>

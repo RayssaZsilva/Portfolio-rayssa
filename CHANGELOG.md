@@ -1,5 +1,9 @@
 # Histórico da raIA
 
+## 1.9 — Biblioteca e cache de voz
+
+Leitura com biblioteca pública, IndexedDB, controle de cota e fallback para Web Speech. Sulafat aguarda validação gratuita. Veja o [relatório técnico](docs/voz-neural.md).
+
 ## 1.8 — Identidade oficial
 
 - A assistente passa a se chamar **raIA**, união de Rayssa e Inteligência Artificial. A mudança inclui o site, o currículo, a apresentação no Gemini, o catálogo e a leitura em voz alta.
