@@ -68,6 +68,18 @@ A personagem passou a ser a entrada para o chat. Ao clicar na **raIA**, o visita
 
 [Código-fonte](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/3665a5834769c48e017ca95d0dad7926202da46a) · [Abrir Preview](https://portfolio-rayssa-c5q3wyzhv-rayssasteele3-4796s-projects.vercel.app) <sub>acesso público não confirmado</sub>
 
+### 🟣 Portfólio v1.9.1 · Prévia em avaliação
+
+<p align="center">
+  <a href="docs/evolucao/v1.9.1/after-about.jpg"><img src="docs/evolucao/v1.9.1/after-about.jpg" width="640" alt="Minha trajetória, com retrato em moldura lilás e menu centralizado"></a>
+</p>
+
+O menu agora destaca a seção em leitura. A foto ganhou uma moldura fina, e o rosto da raIA identifica o atalho de conversa quando a personagem sai da tela.
+
+**Tecnologias** · React · CSS responsivo · WebP
+
+[Comparar antes e depois](docs/evolucao/v1.9.1/README.md) · [Código da prévia](https://github.com/RayssaZsilva/Portfolio-rayssa/tree/feature/ui-ux-refinement-v1.9.1)
+
 <details>
 <summary>Ver os sete marcos intermediários</summary>
 

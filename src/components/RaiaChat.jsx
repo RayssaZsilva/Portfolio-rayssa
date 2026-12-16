@@ -307,12 +307,8 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
           onClick={() => setIsOpen(true)}
           aria-label="Chat raIA — abrir conversa"
         >
-          <span className="chatbot-button-text">
-            Chat raIA
-          </span>
-          <span className="chatbot-button-icon" aria-hidden="true">
-            🪼
-          </span>
+          <img className="chatbot-button-icon" src="/preview/raia.webp" alt="" width="48" height="48" />
+          <span className="chatbot-button-text">Chat raIA</span>
         </button>
       )}
 

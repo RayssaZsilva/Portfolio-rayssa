@@ -117,34 +117,8 @@ canvas {
 .navbar-content {
   height: 86px;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 0;
-  background: transparent;
-  color: white;
-}
-
-.logo span {
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #7c3aed, #a855f7);
-  box-shadow: 0 0 24px rgba(124, 58, 237, 0.4);
-  font-weight: 800;
-  font-size: 18px;
-}
-
-.logo h2 {
-  font-size: 22px;
-  font-weight: 700;
 }
 
 .menu {
@@ -185,6 +159,9 @@ canvas {
   transform: translateY(-2px);
 }
 
+.menu button[aria-current] { color: var(--accent); }
+
+.menu button[aria-current]::after,
 .menu button:hover::after {
   width: 50%;
 }
@@ -291,8 +268,8 @@ canvas {
 
 .primary:hover,
 .secondary:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 30px rgba(167, 139, 250, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(167, 139, 250, 0.3);
   border-color: #c084fc;
 }
 
@@ -315,7 +292,7 @@ canvas {
 }
 
 .hero-social a:hover {
-  transform: translateY(-6px);
+  transform: translateY(-2px);
   background: var(--primary);
 }
 
@@ -386,8 +363,8 @@ canvas {
 }
 
 .calendar-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 30px rgba(167, 139, 250, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(167, 139, 250, 0.3);
   border-color: #c084fc;
 }
 
@@ -416,12 +393,17 @@ canvas {
    SOBRE
 ========================================================= */
 
-.about {
-  padding: 120px 0;
+.about, .skills, .projects, .socials {
+  padding: clamp(48px, 6vw, 92px) 0;
 }
 
 .about-card {
-  padding: 50px;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  grid-template-columns: clamp(160px, 17vw, 230px) minmax(0, 68ch);
+  gap: clamp(32px, 5vw, 80px);
+  padding: clamp(32px, 4vw, 64px);
   border-radius: 30px;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(12px);
@@ -431,8 +413,8 @@ canvas {
 }
 
 .about-card h2 {
-  font-size: 3rem;
-  margin: 25px 0;
+  font-size: clamp(2.2rem, 3.6vw, 3rem);
+  margin: 0 0 20px;
 }
 
 .about-card p {
@@ -442,20 +424,29 @@ canvas {
   color: var(--text-secondary);
 }
 
-.badge {
-  padding: 10px 20px;
-  border-radius: 25px;
-  background: #4c1d95;
-  display: inline-block;
+.about-card p:last-child { margin-bottom: 0; }
+
+.about-portrait {
+  display: block;
+  justify-self: center;
+  width: 100%;
+  aspect-ratio: 13 / 18;
+  object-fit: cover;
+  object-position: center 70%;
+  border-radius: 50%;
+  border: 1px solid #d8b4fe;
+  box-shadow: 0 0 26px #a78bfa38;
+}
+
+@media (max-width: 767px) {
+  .about-card { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .about-portrait { width: clamp(120px, 33vw, 165px); }
+  .about-card h2 { text-align: center; }
 }
 
 /* =========================================================
    SKILLS
 ========================================================= */
-
-.skills {
-  padding: 120px 0;
-}
 
 .skills h2 {
   font-size: 3rem;
@@ -499,10 +490,6 @@ canvas {
    PROJETOS
 ========================================================= */
 
-.projects {
-  padding: 120px 0;
-}
-
 .projects h2 {
   font-size: 3rem;
   margin: 25px 0;
@@ -532,8 +519,8 @@ canvas {
 }
 
 .project-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 0 30px rgba(167, 139, 250, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(167, 139, 250, 0.3);
   border-color: #c084fc;
 }
 
@@ -575,10 +562,6 @@ canvas {
 /* =========================================================
    REDES SOCIAIS
 ========================================================= */
-
-.socials {
-  padding: 120px 0;
-}
 
 .socials h2 {
   font-size: 3rem;
@@ -631,12 +614,12 @@ canvas {
 
 .background span {
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: #a78bfa;
   animation: float 18s linear infinite;
-  opacity: 0.4;
+  opacity: 0.3;
 }
 
 .background span:nth-child(1) {
@@ -885,13 +868,6 @@ canvas {
     line-height: 1;
   }
 
-  .about,
-  .skills,
-  .projects,
-  .socials {
-    padding: 80px 0;
-  }
-
   .about-card {
     width: 100%;
     padding: clamp(24px, 6vw, 40px);
@@ -983,6 +959,10 @@ canvas {
     height: 76px;
   }
 
+  .navbar-content { justify-content: flex-end; }
+  .menu button[aria-current] { background: #a78bfa24; }
+  .menu button::after { display: none; }
+
   .menu {
     position: absolute;
     top: 76px;
@@ -1015,15 +995,6 @@ canvas {
   .mobile-button {
     display: flex;
   }
-
-  .logo h2 {
-    font-size: 20px;
-  }
-
-  .logo span {
-    width: 41px;
-    height: 41px;
-  }
 }
 
 /* =========================================================
@@ -1044,16 +1015,6 @@ canvas {
   .navbar,
   .navbar-content {
     height: 70px;
-  }
-
-  .logo h2 {
-    font-size: 18px;
-  }
-
-  .logo span {
-    width: 38px;
-    height: 38px;
-    font-size: 15px;
   }
 
   .menu {
@@ -1216,13 +1177,6 @@ canvas {
   }
 
   /* Seções */
-  .about,
-  .skills,
-  .projects,
-  .socials {
-    padding: 65px 0;
-  }
-
   .about-card,
   .skills-card {
     padding: 22px 18px;
@@ -1384,10 +1338,15 @@ section[id] { scroll-margin-top: 100px; }
   .skills-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 5vw, 96px); }
   .skills-card > h1, .skills-card > h2 { grid-column: 1 / -1; }
 }
-@media (min-width: 1100px) {
-  .about-card { display: grid; grid-template-columns: minmax(220px, 0.6fr) minmax(0, 1.4fr); column-gap: clamp(32px, 5vw, 96px); }
-  .about-card > .badge { grid-column: 1; grid-row: 1 / span 4; align-self: center; justify-self: center; }
-  .about-card > h2, .about-card > p { grid-column: 2; }
+
+:is(.primary, .secondary, .hero-social a, .menu button, .mobile-button):active {
+  transform: scale(.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.primary, .secondary, .hero-social a, .menu button, .mobile-button):is(:hover, :active) {
+    transform: none;
+  }
 }
 
 .raia-scene, .raia-stage { width: 100%; height: 100%; }
