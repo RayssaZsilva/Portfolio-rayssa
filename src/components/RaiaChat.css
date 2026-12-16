@@ -61,10 +61,12 @@
 }
 
 .chatbot-button-icon {
-  width: 82%;
-  height: auto;
   position: absolute;
-  top: -2%;
+  inset: -9% 0 auto;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   transition: transform 180ms ease;
 }
 
@@ -72,10 +74,11 @@
   position: absolute;
   bottom: 0;
   width: 100%;
-  padding: 3px 0 7px;
-  background: linear-gradient(transparent, #31144e 25%);
+  padding: 7px 0 5px;
+  background: linear-gradient(transparent, #240b42e6 42%, #1a092f 68%);
+  text-shadow: 0 1px 2px #18072b;
   color: white;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   line-height: 1.1;
 }
