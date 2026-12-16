@@ -2,7 +2,7 @@
 
 ## 1.9 — Biblioteca e cache de voz
 
-Leitura com biblioteca pública, IndexedDB, controle de cota e fallback para Web Speech. Sulafat aguarda validação gratuita. Veja o [relatório técnico](docs/voz-neural.md).
+Leitura com biblioteca pública, IndexedDB, controle de cota e fallback para Web Speech. A saudação Sulafat foi gerada uma vez e pode ser ouvida sem novas chamadas ao Gemini TTS. A geração dinâmica permanece desativada. Veja o [relatório técnico](docs/voz-neural.md).
 
 ## 1.8 — Identidade oficial
 

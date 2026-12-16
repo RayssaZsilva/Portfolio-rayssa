@@ -34,7 +34,8 @@ No portfólio é possível conhecer um pouco sobre minha trajetória, visualizar
 - Sobre mim
 - Exibição dos principais projetos
 - Tecnologias e habilidades
-- raIA, assistente 3D interativa com conversa por texto e voz
+- raIA v1.9, assistente 3D interativa com conversa por texto e voz
+  - Na saudação, “Ouvir resposta” reproduz o arquivo Sulafat da biblioteca. A geração neural dinâmica permanece desativada. A Web Speech API mantém a leitura das demais respostas nos navegadores compatíveis.
 - Links para GitHub, LinkedIn e outras redes
 - Layout responsivo para desktop e dispositivos móveis
 - Interface moderna com animações

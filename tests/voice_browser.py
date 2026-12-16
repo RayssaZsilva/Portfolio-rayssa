@@ -82,7 +82,8 @@ with sync_playwright() as p:
     state("thinking")
     page.wait_for_timeout(150)
     requests[1].fulfill(json=payload)
-    expect(page.locator(".raia-read")).to_have_count(2)
+    # A saudação Sulafat e as duas respostas têm controles próprios.
+    expect(page.locator(".raia-read")).to_have_count(3)
     assert page.evaluate('events.filter(x=>x==="play").length') == 1
     click("Ouvir resposta")
     page.wait_for_function('events.filter(x=>x==="play").length===2')
