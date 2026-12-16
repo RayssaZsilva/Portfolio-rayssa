@@ -64,16 +64,7 @@ export default function Navbar() {
   return (
     <header ref={headerRef} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }} className={`navbar ${scroll ? "navbar-scroll" : ""}`}>
       <div className="container navbar-content">
-        <button
-          className="logo"
-          type="button"
-          onClick={() => goTo("home")}
-          title="Voltar ao início"
-        >
-          <span aria-hidden="true">R</span>
-          <h2>Rayssa</h2>
-        </button>
-
+       
         <nav
           id="primary-navigation"
           className={`menu ${open ? "active" : ""}`}

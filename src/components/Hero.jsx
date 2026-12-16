@@ -15,11 +15,6 @@ export default function Hero(props) {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8 }}
       >
-
-        <span className="hero-badge">
-          Olá, eu sou
-        </span>
-
         <h1>
           Rayssa
           <br />
