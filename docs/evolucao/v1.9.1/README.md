@@ -7,7 +7,7 @@ Comparação com a [base 933688b](https://github.com/RayssaZsilva/Portfolio-rays
 | [![Cabeçalho anterior alinhado à esquerda](before-home.jpg)](before-home.jpg) | [![Menu centralizado com Início em destaque](after-home.jpg)](after-home.jpg) |
 | [![Foto com fundo sólido e botão anterior](before-about.jpg)](before-about.jpg) | [![Retrato em moldura lilás, texto alinhado e atalho com o rosto da raIA](after-about.jpg)](after-about.jpg) |
 
-[Ampliar a seção Sobre em 390 px](about-390.jpg)
+[Início em 390 px](home-390.png) · [Minha trajetória em 390 px](about-390.jpg)
 
 As capturas de desktop foram feitas em Chromium a 1440 × 900 com movimento reduzido. A pose da personagem e a hora podem variar. A foto de perfil permanece no arquivo original.
 
@@ -23,6 +23,14 @@ As capturas de desktop foram feitas em Chromium a 1440 × 900 com movimento redu
 A miniatura WebP de 160 × 160 veio de uma captura transparente da personagem original. O botão usa uma imagem de 10.604 bytes e o observador de visibilidade existente. A página mantém uma única cena 3D. A navegação agrupa eventos de rolagem por quadro. As oito partículas passaram de 10 para 9 px e de 40% para 30% de opacidade.
 
 Nenhuma dependência foi adicionada. O JavaScript inicial comprimido pelo Vite passou de 164,15 para 164,24 kB. O pacote da personagem manteve 257,67 kB comprimidos. Os tamanhos são medidas do build local.
+
+## Verificações locais
+
+- Build, lint, TypeScript, 23 testes Node e 22 testes Python passaram.
+- Em 360, 390, 768, 1024, 1440 e 1920 px, o menu indicou a seção selecionada e o PDF baixado coincidiu com o original. A cena WebGL manteve um único canvas, sem sobreposição com o calendário.
+- A verificação automática com axe em 390 e 1440 px não apontou violações nas páginas examinadas. A navegação por teclado incluiu Tab, Enter e Escape.
+- Os testes de conversa usaram respostas controladas, com interrupção, retomada, histórico, navegação e falhas. O WAV Sulafat tocou duas vezes no Vite Preview, com as APIs bloqueadas.
+- O Chromium utilizou larguras simuladas e WebGL por software. Dispositivos físicos, leitores de tela, outros navegadores e a conversa remota com o Gemini ainda dependem de validação. O Vite continua sinalizando pacotes acima de 500 kB antes da compressão.
 
 ## Reproduzir a verificação
 

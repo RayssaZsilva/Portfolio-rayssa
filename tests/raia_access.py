@@ -72,7 +72,10 @@ with sync_playwright() as engine:
         hidden(False)
         scroll(.65)
         hidden(True)
-        page.locator("#sobre").scroll_into_view_if_needed()
+        # A compact About card can fit alongside part of the avatar.
+        # Scroll past the entire home slot before expecting the launcher.
+        page.locator("#sobre").evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
+        assert home.evaluate("e => e.getBoundingClientRect().bottom <= 100")
         hidden(False)
         launcher.click()
         dialog.wait_for()
