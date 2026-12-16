@@ -1,3 +1,4 @@
+import { readAudio } from "./neural";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { speechText } from "./text";
 import { webSpeech } from "./webSpeech";
@@ -131,7 +132,7 @@ export function useRaiaVoice(raia, setMessage, { isOpen, isLoading, onQuestion }
     }
   }
 
-  function read(markdown, source) {
+  function read(markdown, source, token = "") {
     if (!engine.canRead || document.hidden) return false;
     if (source !== "manual" && !(source === "continuous" && modeRef.current === "active")) return false;
     const text = speechText(markdown);
@@ -139,11 +140,11 @@ export function useRaiaVoice(raia, setMessage, { isOpen, isLoading, onQuestion }
       stop("Não há texto para ler.");
       return true;
     }
-    const job = begin("preparing", "Preparando voz…");
+    const job = begin("preparing", "Preparando resposta por voz...");
     const stalled = "Leitura interrompida pelo navegador. Use o botão de leitura para tentar novamente.";
-    job.watch(12000, stalled);
+    job.watch(32000, stalled);
     try {
-      job.abort = engine.read(text, {
+      job.abort = readAudio(engine, text, markdown === text ? token : "", {
         start(phrase) {
           if (active.current !== job) return;
           job.watch(90000, stalled);

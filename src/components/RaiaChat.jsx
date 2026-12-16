@@ -1,3 +1,4 @@
+import { clearAudio } from "../voice/neural";
 import { AudioLines, Mic, Volume2, Square, X } from "lucide-react";
 import { useRaiaVoice } from "../voice/useRaiaVoice";
 import PortfolioActions from "./PortfolioActions";
@@ -210,6 +211,7 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
 
   const clearChat = () => {
     if (sendingRef.current) return;
+    clearAudio();
     setReply(null);
     voice.end();
     setMessages([WELCOME]);
@@ -262,14 +264,14 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
         code = response.ok ? "invalid_response" : data?.detail;
         throw new Error("chat");
       }
-      const result = { sender: "bot", text: data.response,
+      const result = { sender: "bot", text: data.response, speechToken: data.speechToken,
         actions: Array.isArray(data.actions) ? data.actions : [] };
       setMessages((prev) => [
         ...prev.map(item => item === outgoing ? { sender: "user", text: userMessage } : item),
         result,
       ]);
       if (windowRef.current) {
-        if (spoken) voice.read(result.text, "continuous");
+        if (spoken) voice.read(result.text, "continuous", result.speechToken);
         // A delayed voice reply after pause/end stays in the transcript only.
         setReply(spoken ? { voice: true } : result);
       }
@@ -371,7 +373,7 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
                         <button type="button" className="raia-read" title={voice.voiceName || undefined} disabled={recording || isLoading}
                           onClick={() => {
                             setReply({ voice: true });
-                            voice.read(msg.text, "manual");
+                            voice.read(msg.text, "manual", msg.speechToken);
                           }}>
                           <Volume2 size={16} aria-hidden="true" /> Ouvir resposta
                         </button>
@@ -433,6 +435,7 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
               {continuous ? (
                 paused ? "Conversa pausada. " + voice.notice :
                 isLoading ? "Pensando…" :
+                phase === "preparing" ? voice.notice :
                 phase === "speaking" ? "Respondendo…" :
                 phase === "listening" ? "Ouvindo você…" : "Aguardando…"
               ) : voice.notice || (!voice.canListen ? "Para ditar, use o teclado do dispositivo." :

@@ -192,8 +192,37 @@ with sync_playwright() as p:
     assert page.evaluate("events.at(-1)") == "abort"
     click(start)
     listening()
+    import io
+    import wave
+    with io.BytesIO() as stream:
+        with wave.open(stream, "wb") as wav:
+            wav.setparams((1, 2, 24000, 0, "NONE", ""))
+            wav.writeframes(bytes(48000))
+        data = stream.getvalue()
+    tts = []
+    page.route("**/api/tts", lambda route: tts.append(route))
+    ask("Obrigado")
+    requests[-1].fulfill(json={"response":"Obrigada pela visita!"})
+    expect(status).to_have_text("Preparando resposta por voz...")
+    page.wait_for_timeout(100)
+    assert len(tts)==1
+    tts[0].fulfill(body=data,content_type="audio/wav")
+    expect(status).to_have_text("Respondendo…")
+    state("speaking")
+    page.evaluate("previous.say('eco', true)")
+    listening()
+    assert len(requests)==7
+    ask("Tchau")
+    requests[-1].fulfill(json={"response":"Até mais! Foi um prazer conversar com você."})
+    expect(status).to_have_text("Preparando resposta por voz...")
+    page.wait_for_timeout(100)
+    assert len(tts)==2
     click("Fechar assistente")
-    assert page.evaluate("events.at(-1)") == "abort"
+    before = page.evaluate("events.length")
+    tts[1].fulfill(body=data,content_type="audio/wav")
+    page.wait_for_timeout(900)
+    assert page.evaluate("events.length")==before
+    print("PASS neural playback, microphone resume and cancellation")
     print("PASS continuous turns, history, interruptions, errors, typing, pagehide and close")
     assert not errors, errors
     print("PASS dictation, cancellation, opt-in, playback events, interruption, feedback prevention, denial")
