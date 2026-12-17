@@ -101,7 +101,7 @@ export default function ProjectsCarousel({ projects }) {
   return (
     <div className="projects-carousel" role="region" aria-roledescription="carrossel" aria-label="Projetos da Rayssa">
       <header className="carousel-toolbar container">
-        <h2 id="projects-title">Meus Projetos</h2>
+        <h2 id="projects-title">Meus projetos</h2>
       </header>
       <button className="carousel-pause-accessible" type="button"
         onClick={() => setPaused((value) => !value)} disabled={reducedMotion}

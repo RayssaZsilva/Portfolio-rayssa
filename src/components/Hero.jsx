@@ -39,14 +39,15 @@ export default function Hero(props) {
             href="#projetos"
             className="primary"
           >
-            Ver Projetos
+            Ver projetos
           </a>
 
           <a
             href={resume}
+            download
             className="secondary"
           >
-            Download CV
+            Baixar currículo
           </a>
 
         </div>

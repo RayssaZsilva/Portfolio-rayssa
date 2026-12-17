@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const links = [
-  { name: "Home", id: "home" },
+  { name: "Início", id: "home" },
   { name: "Sobre", id: "sobre" },
   { name: "Tecnologias", id: "habilidades" },
-  { name: "projetos", id: "projetos" },
+  { name: "Projetos", id: "projetos" },
   { name: "Contato", id: "contato" },
 ];
 
@@ -13,17 +13,30 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scroll, setScroll] = useState(false);
 
+  const [active, setActive] = useState("home");
+
   useEffect(() => {
-    const handleScroll = () => {
+    const sections = links.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    let frame;
+    function update() {
+      frame = undefined;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const line = Math.max(104, window.innerHeight * 0.3);
+      const current = atEnd ? sections.at(-1) :
+        sections.findLast(section => section.getBoundingClientRect().top <= line);
+      setActive(current?.id ?? "home");
       setScroll(window.scrollY > 30);
-    };
-
-    handleScroll();
-
-    window.addEventListener("scroll", handleScroll);
-
+    }
+    function schedule() {
+      frame ??= requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 
@@ -64,23 +77,6 @@ export default function Navbar() {
   return (
     <header ref={headerRef} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }} className={`navbar ${scroll ? "navbar-scroll" : ""}`}>
       <div className="container navbar-content">
-       
-        <nav
-          id="primary-navigation"
-          className={`menu ${open ? "active" : ""}`}
-          aria-label="Navegação principal"
-        >
-          {links.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => goTo(item.id)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </nav>
-
         <button
           ref={toggleRef}
           aria-controls="primary-navigation"
@@ -92,6 +88,23 @@ export default function Navbar() {
         >
           {open ? <X size={26} /> : <Menu size={26} />}
         </button>
+
+        <nav
+          id="primary-navigation"
+          className={`menu ${open ? "active" : ""}`}
+          aria-label="Navegação principal"
+        >
+          {links.map((item) => (
+            <button
+              key={item.id}
+              aria-current={active === item.id ? "location" : undefined}
+              type="button"
+              onClick={() => goTo(item.id)}
+            >
+              {item.name}
+            </button>
+          ))}
+        </nav>
       </div>
     </header>
   );
