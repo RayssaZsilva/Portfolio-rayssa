@@ -237,6 +237,11 @@ export default function RaiaChat({ raia, isOpen, setIsOpen, setDock, avatarVisib
 
     if (continuous && !spoken) voice.pause();
     else voice.stop();
+    // The input and submit button become disabled and suggestions disappear.
+    // Keep Escape available without reopening the mobile keyboard.
+    if (!spoken && windowRef.current?.contains(document.activeElement)) {
+      windowRef.current.querySelector(".chatbot-close")?.focus({ preventScroll: true });
+    }
     sendingRef.current = true;
     setIsLoading(true);
     if (!spoken) setMessage("");
