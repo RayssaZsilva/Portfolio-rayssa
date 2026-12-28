@@ -73,7 +73,8 @@
       "public/demos/maison-aura/app.js",
       "public/demos/maison-aura/style.css"
     ],
-    "resumoVitrine": "Studio de beleza premium com catálogo de serviços, agendamento online e painel administrativo demonstrativo."
+    "resumoVitrine": "Studio de beleza premium com catálogo de serviços, agendamento online e painel administrativo demonstrativo.",
+    "logo": "https://img.icons8.com/?size=100&id=Uz6l1myLkIfm&format=png&color=FFFFFF"
   },
   {
     "titulo": "Pata & Co.",
@@ -111,7 +112,8 @@
       "public/demos/pata-co/app.js",
       "public/demos/pata-co/style.css"
     ],
-    "resumoVitrine": "Pet shop com agendamento de banho e tosa, vitrine de produtos e sacolinha interativa."
+    "resumoVitrine": "Pet shop com agendamento de banho e tosa, vitrine de produtos e sacolinha interativa.",
+    "logo": "https://img.icons8.com/?size=100&id=QwJnL2bMnxAG&format=png&color=FFFFFF"
   },
   {
     "titulo": "Amora",
@@ -148,7 +150,8 @@
       "public/demos/amora-confeitaria/app.js",
       "public/demos/amora-confeitaria/style.css"
     ],
-    "resumoVitrine": "Confeitaria artesanal com cardápio visual, personalização de bolos e cálculo dinâmico de encomendas."
+    "resumoVitrine": "Confeitaria artesanal com cardápio visual, personalização de bolos e cálculo dinâmico de encomendas.",
+    "logo": "https://img.icons8.com/?size=100&id=81214&format=png&color=FFFFFF"
   },
   {
     "titulo": "Achô",
