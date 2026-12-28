@@ -6,6 +6,7 @@ import {
 
 export default function ProjectCard({
   titulo,
+  foto,
   logo,
   descricao,
   tecnologias,
@@ -30,6 +31,10 @@ export default function ProjectCard({
         <span className="project-highlight">
           Projeto em destaque
         </span>
+      )}
+
+      {foto && (
+        <img className="project-photo" src={foto} alt={`Tela do projeto ${titulo}`} draggable={false} />
       )}
 
       <h3 className="project-title">
