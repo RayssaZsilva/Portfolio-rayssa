@@ -24,9 +24,13 @@ with sync_playwright() as p:
         dims = page.locator('.carousel-group').first.locator('.project-card').evaluate_all('(cards)=>cards.map(c=>({w:c.offsetWidth,h:c.offsetHeight}))')
         assert len({d['w'] for d in dims}) == 1, dims
         assert len({d['h'] for d in dims}) == 1, dims
-        assert page.locator('.carousel-group:not([aria-hidden]) .project-card').count() == 4
+        assert page.locator('.carousel-group:not([aria-hidden]) .project-card').count() == 7
         assert page.locator('.carousel-group[aria-hidden] a:not([tabindex="-1"])').count() == 0
         assert page.get_by_role('heading', name='Achô').count() == 1
+        titles = page.locator('.carousel-group:not([aria-hidden]) .project-title').all_text_contents()
+        assert [t.strip() for t in titles][:4] == ['raIA', 'Maison Aura', 'Pata & Co.', 'Amora']
+        for title, slug in [('Maison Aura', 'maison-aura'), ('Pata & Co.', 'pata-co'), ('Amora', 'amora-confeitaria')]:
+            assert page.locator('.carousel-group:not([aria-hidden]) .btn-demo[aria-label="Acessar demonstração do projeto ' + title + '"]').get_attribute('href') == '/demos/' + slug + '/index.html'
         before = carousel.evaluate('(e)=>e.scrollLeft')
         carousel.focus()
         page.keyboard.press('ArrowRight')
@@ -93,7 +97,7 @@ with sync_playwright() as p:
     page.mouse.up()
     page.wait_for_timeout(100)
     assert len(page.context.pages) == 1, 'Dragging a link must not open it'
-    assert page.locator('.carousel-group:not([aria-hidden]) .btn-github').count() == 3
+    assert page.locator('.carousel-group:not([aria-hidden]) .btn-github').count() == 6
     for width in [390,768,1440]:
         page.set_viewport_size({'width':width,'height':900})
         carousel.scroll_into_view_if_needed()

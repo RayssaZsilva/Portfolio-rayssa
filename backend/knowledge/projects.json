@@ -39,6 +39,118 @@
     "resumoVitrine": "Assistente 3D que conversa por texto e voz sobre minha formação e meus projetos e ajuda a navegar pelo portfólio."
   },
   {
+    "titulo": "Maison Aura",
+    "foto": "/demos/maison-aura/hero.webp",
+    "fotoAlt": "Identidade visual do studio Maison Aura com retrato de beleza",
+    "descricao": "Site comercial para um studio de beleza fictício, com catálogo de serviços, preços, reservas e agenda administrativa.",
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "LocalStorage"
+    ],
+    "linkDemo": "/demos/maison-aura/index.html",
+    "linkGithub": "https://github.com/RayssaZsilva/commercial-web-demos/tree/main/maison-aura",
+    "vitrine": true,
+    "aliases": [
+      "Maison Aura Studio",
+      "Studio Maison Aura"
+    ],
+    "tipo": [
+      "web",
+      "comercial"
+    ],
+    "funcionalidades": [
+      "Catálogo filtrável por serviços",
+      "Escolha de serviço, dia e horário",
+      "Reserva local",
+      "Agenda com cancelamento"
+    ],
+    "diferencial": "Identidade visual editorial com tons terrosos e uma experiência de reserva integrada.",
+    "status": "Demonstração comercial fictícia com dados locais. Sem reservas, encomendas ou pagamentos reais.",
+    "fontes": [
+      "public/demos/maison-aura/index.html",
+      "public/demos/maison-aura/app.js",
+      "public/demos/maison-aura/style.css"
+    ],
+    "resumoVitrine": "Studio de beleza premium com catálogo de serviços, agendamento online e painel administrativo demonstrativo."
+  },
+  {
+    "titulo": "Pata & Co.",
+    "foto": "/demos/pata-co/hero.webp",
+    "fotoAlt": "Dois cães em um pet shop com decoração verde e laranja",
+    "descricao": "Demonstração de pet shop com catálogo de banho, tosa, higiene felina, agendamento e vitrine de acessórios.",
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "LocalStorage"
+    ],
+    "linkDemo": "/demos/pata-co/index.html",
+    "linkGithub": "https://github.com/RayssaZsilva/commercial-web-demos/tree/main/pata-co",
+    "vitrine": true,
+    "aliases": [
+      "Pata e Co",
+      "Pata & Co Pet",
+      "Pata Co"
+    ],
+    "tipo": [
+      "web",
+      "comercial"
+    ],
+    "funcionalidades": [
+      "Agendamento de banho e tosa",
+      "Registro de pet e tutor",
+      "Sacolinha e cálculo de total",
+      "Agenda local"
+    ],
+    "diferencial": "Experiência comercial acolhedora, reunindo serviços e produtos para pets.",
+    "status": "Demonstração comercial fictícia com dados locais. Sem reservas, encomendas ou pagamentos reais.",
+    "fontes": [
+      "public/demos/pata-co/index.html",
+      "public/demos/pata-co/app.js",
+      "public/demos/pata-co/style.css"
+    ],
+    "resumoVitrine": "Pet shop com agendamento de banho e tosa, vitrine de produtos e sacolinha interativa."
+  },
+  {
+    "titulo": "Amora",
+    "foto": "/demos/amora-confeitaria/hero.webp",
+    "fotoAlt": "Bolo artesanal decorado com morangos e flores",
+    "descricao": "Confeitaria artesanal demonstrativa com cardápio filtrável e configuração de encomendas de bolos.",
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "LocalStorage"
+    ],
+    "linkDemo": "/demos/amora-confeitaria/index.html",
+    "linkGithub": "https://github.com/RayssaZsilva/commercial-web-demos/tree/main/amora-confeitaria",
+    "vitrine": true,
+    "aliases": [
+      "Amora Confeitaria",
+      "Confeitaria Amora"
+    ],
+    "tipo": [
+      "web",
+      "comercial"
+    ],
+    "funcionalidades": [
+      "Cardápio filtrável",
+      "Personalização de sabor, tamanho e decoração",
+      "Cálculo de preço em tempo real",
+      "Gestão local de encomendas"
+    ],
+    "diferencial": "Identidade visual gastronômica com um configurador de bolos que atualiza o orçamento em tempo real.",
+    "status": "Demonstração comercial fictícia com dados locais. Sem reservas, encomendas ou pagamentos reais.",
+    "fontes": [
+      "public/demos/amora-confeitaria/index.html",
+      "public/demos/amora-confeitaria/app.js",
+      "public/demos/amora-confeitaria/style.css"
+    ],
+    "resumoVitrine": "Confeitaria artesanal com cardápio visual, personalização de bolos e cálculo dinâmico de encomendas."
+  },
+  {
     "titulo": "Achô",
     "foto": "/preview/acho.png",
     "logo": "/icons/64714.png",

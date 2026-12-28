@@ -69,7 +69,11 @@ class ProjectQueries(unittest.TestCase):
         self.assertEqual(mentions("Acho que gostei do MedBox"), ["MEDBOX 1.0"])
         self.assertEqual(mentions("TopUm e TopiUM"), ["TopUm", "TopiUM"])
         self.assertEqual(len(TITLES), len(set(TITLES)))
-        self.assertEqual(sum(bool(p.get("vitrine")) for p in PROJECTS), 4)
+        self.assertEqual(sum(bool(p.get("vitrine")) for p in PROJECTS), 7)
+        self.assertEqual([p["titulo"] for p in PROJECTS if p.get("vitrine")][:4],
+                         ["raIA", "Maison Aura", "Pata & Co.", "Amora"])
+        for title in ("Maison Aura", "Pata & Co.", "Amora"):
+            self.assertEqual(scope("Explique o projeto " + title, []), [title])
         for p in PROJECTS:
             self.assertTrue(p["fontes"])
             self.assertEqual(mentions(p["titulo"]), [p["titulo"]])
